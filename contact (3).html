@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe4">
+  <meta name="description" content="Contact World Language Server. Send a message to the WLS team.">
+  <title>Contact Us — World Language Server</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3efe4;
+      --paper: #fbf8f0;
+      --paper-2: #eee8d9;
+      --ink: #26382f;
+      --muted: #73786c;
+      --green: #294b3b;
+      --green-2: #3c604d;
+      --gold: #ad8b4e;
+      --line: rgba(50, 68, 54, .19);
+      --shadow: 0 22px 65px rgba(42, 49, 38, .09);
+      --danger: #a4473f;
+      --success: #426b4e;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171d19;
+      --paper: #202923;
+      --paper-2: #29352d;
+      --ink: #e8e5d9;
+      --muted: #a7ad9f;
+      --green: #b4c7ad;
+      --green-2: #d0dcc5;
+      --gold: #c4a66d;
+      --line: rgba(220, 225, 208, .16);
+      --shadow: 0 22px 65px rgba(0, 0, 0, .22);
+      --danger: #e19a91;
+      --success: #a8c9a8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 4%, rgba(173,139,78,.10), transparent 32rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.65;
+      transition: background .25s ease, color .25s ease;
+    }
+    button, input, textarea, select { font: inherit; }
+    a { color: inherit; }
+    .page-shell { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      min-height: 88px; display: flex; align-items: center;
+      justify-content: space-between; gap: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 13px; min-width: 0; text-decoration: none; }
+    .brand-mark {
+      width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center;
+      border: 1px solid var(--gold); border-radius: 4px;
+      color: var(--gold); background: linear-gradient(145deg, var(--paper), var(--paper-2));
+      box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--line);
+    }
+    .brand-mark svg { width: 39px; height: 39px; display: block; }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .brand-name { white-space: nowrap; font-size: clamp(12px, 2vw, 15px); letter-spacing: .105em; text-transform: uppercase; color: var(--green); }
+    
+    .top-actions { display: inline-flex; align-items: center; flex: 0 0 auto; }
+    .utility, .home-link {
+      min-height: 40px; min-width: 94px; display: inline-flex; align-items: center;
+      justify-content: center; gap: 9px;
+      border: 1px solid var(--green); border-radius: 3px;
+      padding: 10px 19px; background: var(--green); color: var(--paper);
+      text-decoration: none; font: 10px/1.2 Arial, sans-serif;
+      letter-spacing: .13em; text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(38, 56, 47, .13);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .home-link::after {
+      content: ""; width: 15px; height: 1px; background: currentColor;
+      opacity: .72; transition: width .2s ease;
+    }
+    .home-link:hover {
+      background: var(--green-2); color: var(--paper);
+      transform: translateY(-2px); box-shadow: 0 7px 17px rgba(38, 56, 47, .19);
+    }
+    .home-link:hover::after { width: 21px; }
+    .home-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    
+    .hero { padding: 76px 0 43px; text-align: center; }
+    .eyebrow {
+      color: var(--gold); font: 11px/1.4 Arial, sans-serif;
+      letter-spacing: .27em; text-transform: uppercase;
+    }
+    h1 {
+      margin: 14px 0 9px; color: var(--green);
+      font-size: clamp(39px, 7vw, 68px); font-weight: 400;
+      letter-spacing: -.045em; line-height: 1.08;
+    }
+    .hero-copy { max-width: 560px; margin: 0 auto; color: var(--muted); font-size: 16px; }
+    .ornament { display: flex; align-items: center; justify-content: center; gap: 13px; margin: 25px auto 0; color: var(--gold); }
+    .ornament::before, .ornament::after { content: ""; width: 55px; height: 1px; background: var(--gold); opacity: .65; }
+    .ornament span { font-size: 17px; }
+    .contact-layout {
+      display: grid; grid-template-columns: .78fr 1.22fr; gap: 25px;
+      align-items: stretch; padding: 15px 0 78px;
+    }
+    .intro-panel, .form-panel {
+      border: 1px solid var(--line); border-radius: 5px;
+      background: var(--paper); box-shadow: var(--shadow);
+    }
+    .intro-panel {
+      position: relative; overflow: hidden; padding: 35px 30px;
+      background: linear-gradient(155deg, var(--paper-2), var(--paper) 70%);
+    }
+    .intro-panel::after {
+      content: "W"; position: absolute; right: -8px; bottom: -74px;
+      color: var(--gold); opacity: .075; font-size: 250px; line-height: 1;
+      pointer-events: none;
+    }
+    .panel-kicker { color: var(--gold); font: 10px Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+    .intro-panel h2 { margin: 14px 0 12px; font-size: 29px; font-weight: 400; line-height: 1.2; }
+    .intro-panel p { color: var(--muted); font-size: 14px; }
+    .small-rule { width: 46px; height: 1px; margin: 25px 0; background: var(--gold); }
+    .note-list { margin: 0; padding: 0; list-style: none; }
+    .note-list li { display: flex; gap: 11px; margin: 14px 0; color: var(--muted); font-size: 13px; }
+    .note-list li::before { content: "✦"; color: var(--gold); font-size: 11px; padding-top: 2px; }
+    .form-panel { padding: 34px clamp(22px, 4vw, 43px); }
+    .form-heading { margin: 0 0 5px; font-size: 25px; font-weight: 400; }
+    .form-subtitle { margin: 0 0 25px; color: var(--muted); font-size: 13px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 17px; }
+    label { color: var(--green); font: 10px Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 3px;
+      outline: none; background: var(--bg); color: var(--ink);
+      padding: 12px 13px; font: 14px/1.5 Georgia, serif;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(173,139,78,.12);
+    }
+    textarea { min-height: 155px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: .75; }
+    .required-note { color: var(--muted); font: 11px Arial, sans-serif; margin: -2px 0 17px; }
+    .submit-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .submit-button {
+      border: 1px solid var(--green); border-radius: 2px; padding: 13px 23px;
+      background: var(--green); color: var(--paper); cursor: pointer;
+      font: 11px Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .submit-button:hover { background: var(--green-2); transform: translateY(-1px); }
+    .submit-button:disabled { opacity: .6; cursor: wait; transform: none; }
+    .privacy-note { color: var(--muted); font: 11px/1.5 Arial, sans-serif; }
+    .form-status { min-height: 23px; margin: 15px 0 0; font: 13px/1.5 Arial, sans-serif; }
+    .form-status.success { color: var(--success); }
+    .form-status.error { color: var(--danger); }
+    .honeypot { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+    .footer {
+      border-top: 1px solid var(--line); padding: 25px 12px 32px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; text-align: center;
+      color: var(--muted); font: 10px Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .footer strong { color: var(--gold); font-weight: 400; }
+    .footer-brand { display: block; letter-spacing: .16em; }
+    .footer-tagline { display: block; opacity: .85; }
+    @media (max-width: 760px) {
+      .contact-layout { grid-template-columns: 1fr; }
+      .hero { padding-top: 58px; }
+      .intro-panel { padding: 29px 25px; }
+    }
+    @media (max-width: 480px) {
+      .page-shell { width: min(100% - 26px, 1080px); }
+      .topbar { min-height: 72px; }
+      .topbar { min-height: 76px; gap: 9px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+      .brand-mark svg { width: 22px; height: 22px; }
+      .brand-name { font-size: 10px; letter-spacing: .055em; }
+      .brand-caption { font-size: 7px; letter-spacing: .13em; }
+      .utility, .home-link { min-height: 35px; padding: 7px 9px; font-size: 9px; }
+      #languageSelect { min-width: 55px; }
+      .field-grid { grid-template-columns: 1fr; gap: 0; }
+      .form-panel { padding: 27px 19px; }
+      .hero-copy { font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="World Language Server home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 12.5L14.2 35.5H18.1L24 20.4L29.9 35.5H33.8L42.5 12.5" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 8.5H39" stroke="#AD8B4E" stroke-width="1" stroke-linecap="round" opacity=".9"/>
+            <circle cx="24" cy="39.5" r="1.35" fill="#AD8B4E"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">World Language Server</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <a class="home-link" href="index.html" data-i18n="home">Home</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow" data-i18n="eyebrow">A direct line to the WLS team</div>
+        <h1 data-i18n="title">Contact Us</h1>
+        <p class="hero-copy" data-i18n="heroCopy">Questions, suggestions, or feedback? Send us a message. We value thoughtful communication from every member of the WLS community.</p>
+        <div class="ornament" aria-hidden="true"><span>✦</span></div>
+      </section>
+
+      <section class="contact-layout" aria-label="Contact the WLS team">
+        <aside class="intro-panel">
+          <div class="panel-kicker" data-i18n="sideKicker">World Language Server · Correspondence</div>
+          <h2 data-i18n="sideTitle">A thoughtful message can make a difference.</h2>
+          <p data-i18n="sideCopy">Use this form to contact the WLS team about the website, mobile app, learning content, or a general suggestion.</p>
+          <div class="small-rule"></div>
+          <ul class="note-list">
+            <li data-i18n="note1">Keep your message clear and specific.</li>
+            <li data-i18n="note2">Do not include passwords or sensitive personal information.</li>
+            <li data-i18n="note3">A reply may take some time. Thank you for your patience.</li>
+          </ul>
+        </aside>
+
+        <section class="form-panel">
+          <h2 class="form-heading" data-i18n="formTitle">Send a Message</h2>
+          <p class="form-subtitle" data-i18n="formSubtitle">All fields marked with * are required.</p>
+
+          <form name="wls-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="contactForm">
+            <input type="hidden" name="form-name" value="wls-contact">
+            <p class="honeypot">
+              <label>Do not fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+            </p>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="visitorName" data-i18n="nameLabel">Name *</label>
+                <input id="visitorName" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Your name" data-i18n-placeholder="namePlaceholder">
+              </div>
+              <div class="field">
+                <label for="visitorEmail" data-i18n="emailLabel">Email Address *</label>
+                <input id="visitorEmail" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com" data-i18n-placeholder="emailPlaceholder">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="subject" data-i18n="subjectLabel">Subject *</label>
+              <select id="subject" name="subject" required>
+                <option value="" data-i18n="subjectPlaceholder">Choose a subject</option>
+                <option value="Website" data-i18n="subjectWebsite">Website</option>
+                <option value="Mobile App" data-i18n="subjectApp">Mobile App</option>
+                <option value="Learning Content" data-i18n="subjectContent">Learning Content</option>
+                <option value="Suggestion" data-i18n="subjectSuggestion">Suggestion</option>
+                <option value="Other" data-i18n="subjectOther">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="message" data-i18n="messageLabel">Message *</label>
+              <textarea id="message" name="message" required minlength="10" maxlength="5000" placeholder="Write your message here..." data-i18n-placeholder="messagePlaceholder"></textarea>
+            </div>
+
+            <p class="required-note" data-i18n="requiredNote">* Required fields</p>
+            <div class="submit-row">
+              <button class="submit-button" id="submitButton" type="submit" data-i18n="sendButton">Send Message</button>
+              <span class="privacy-note" data-i18n="privacy">Your email is used only to respond to your message.</span>
+            </div>
+            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-brand">© <span id="year"></span> <strong>World Language Server</strong></span>
+      <span class="footer-tagline" data-i18n="footerLine">Explore. Understand. Practice.</span>
+    </footer>
+  </div>
+
+  <script>
+    const CONTACT_TEXT = {
+      en: {
+        home:"Home", eyebrow:"A direct line to the WLS team", title:"Contact Us",
+        heroCopy:"Questions, suggestions, or feedback? Send us a message. We value thoughtful communication from every member of the WLS community.",
+        sideKicker:"World Language Server · Correspondence", sideTitle:"A thoughtful message can make a difference.",
+        sideCopy:"Use this form to contact the WLS team about the website, mobile app, learning content, or a general suggestion.",
+        note1:"Keep your message clear and specific.", note2:"Do not include passwords or sensitive personal information.", note3:"A reply may take some time. Thank you for your patience.",
+        formTitle:"Send a Message", formSubtitle:"All fields marked with * are required.",
+        nameLabel:"Name *", emailLabel:"Email Address *", subjectLabel:"Subject *", messageLabel:"Message *",
+        namePlaceholder:"Your name", emailPlaceholder:"you@example.com", subjectPlaceholder:"Choose a subject",
+        subjectWebsite:"Website", subjectApp:"Mobile App", subjectContent:"Learning Content", subjectSuggestion:"Suggestion", subjectOther:"Other",
+        messagePlaceholder:"Write your message here...", requiredNote:"* Required fields", sendButton:"Send Message",
+        privacy:"Your email is used only to respond to your message.", footerLine:"Explore. Understand. Practice.",
+        sending:"Sending your message…", success:"Your message has been sent. Thank you for contacting WLS.",
+        error:"Your message could not be sent. Please check your connection and try again."
+      },
+      bn: {
+        home:"হোম", eyebrow:"WLS টিমের সঙ্গে সরাসরি যোগাযোগ", title:"যোগাযোগ করুন",
+        heroCopy:"কোনো প্রশ্ন, পরামর্শ বা মতামত আছে? আমাদের বার্তা পাঠান। WLS কমিউনিটির প্রতিটি সদস্যের গঠনমূলক মতামত আমাদের কাছে গুরুত্বপূর্ণ।",
+        sideKicker:"World Language Server · যোগাযোগ", sideTitle:"আপনার একটি মূল্যবান বার্তা পরিবর্তন আনতে পারে।",
+        sideCopy:"ওয়েবসাইট, মোবাইল অ্যাপ, শেখার কনটেন্ট অথবা সাধারণ কোনো পরামর্শের বিষয়ে WLS টিমের সঙ্গে যোগাযোগ করতে এই ফর্মটি ব্যবহার করুন।",
+        note1:"আপনার বার্তাটি স্পষ্ট ও নির্দিষ্ট রাখুন।", note2:"পাসওয়ার্ড বা সংবেদনশীল ব্যক্তিগত তথ্য দেবেন না।", note3:"উত্তর পেতে কিছুটা সময় লাগতে পারে। ধৈর্য ধরার জন্য ধন্যবাদ।",
+        formTitle:"বার্তা পাঠান", formSubtitle:"* চিহ্নিত ঘরগুলো পূরণ করা আবশ্যক।",
+        nameLabel:"নাম *", emailLabel:"ইমেইল ঠিকানা *", subjectLabel:"বিষয় *", messageLabel:"বার্তা *",
+        namePlaceholder:"আপনার নাম", emailPlaceholder:"you@example.com", subjectPlaceholder:"বিষয় নির্বাচন করুন",
+        subjectWebsite:"ওয়েবসাইট", subjectApp:"মোবাইল অ্যাপ", subjectContent:"শেখার কনটেন্ট", subjectSuggestion:"পরামর্শ", subjectOther:"অন্যান্য",
+        messagePlaceholder:"এখানে আপনার বার্তা লিখুন...", requiredNote:"* আবশ্যক ঘর", sendButton:"বার্তা পাঠান",
+        privacy:"আপনার ইমেইল শুধু আপনার বার্তার উত্তর দেওয়ার জন্য ব্যবহার করা হবে।", footerLine:"অন্বেষণ করুন। বুঝুন। অনুশীলন করুন।",
+        sending:"আপনার বার্তা পাঠানো হচ্ছে…", success:"আপনার বার্তা পাঠানো হয়েছে। WLS-এর সঙ্গে যোগাযোগ করার জন্য ধন্যবাদ।",
+        error:"বার্তা পাঠানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+      },
+      ja: {
+        home:"ホーム", eyebrow:"WLSチームへのお問い合わせ", title:"お問い合わせ",
+        heroCopy:"ご質問、ご提案、ご意見がございましたら、こちらからメッセージをお送りください。WLSコミュニティの皆さまからのご連絡を大切にしています。",
+        sideKicker:"World Language Server · お問い合わせ", sideTitle:"皆さまのメッセージが、より良い学習環境につながります。",
+        sideCopy:"ウェブサイト、モバイルアプリ、学習コンテンツ、または一般的なご提案について、こちらのフォームからWLSチームへご連絡ください。",
+        note1:"内容を明確かつ具体的にご記入ください。", note2:"パスワードや機密性の高い個人情報は入力しないでください。", note3:"返信までにお時間をいただく場合があります。ご了承ください。",
+        formTitle:"メッセージを送信", formSubtitle:"* 印の項目は必須です。",
+        nameLabel:"お名前 *", emailLabel:"メールアドレス *", subjectLabel:"件名 *", messageLabel:"メッセージ *",
+        namePlaceholder:"お名前", emailPlaceholder:"you@example.com", subjectPlaceholder:"件名を選択してください",
+        subjectWebsite:"ウェブサイト", subjectApp:"モバイルアプリ", subjectContent:"学習コンテンツ", subjectSuggestion:"ご提案", subjectOther:"その他",
+        messagePlaceholder:"こちらにメッセージをご記入ください…", requiredNote:"* 必須項目", sendButton:"メッセージを送信",
+        privacy:"メールアドレスは、お問い合わせへの返信にのみ使用します。", footerLine:"探求する。理解する。練習する。",
+        sending:"メッセージを送信しています…", success:"メッセージを送信しました。WLSへのお問い合わせありがとうございます。",
+        error:"メッセージを送信できませんでした。接続を確認して、もう一度お試しください。"
+      }
+    };
+
+    const form = document.getElementById("contactForm");
+    const statusBox = document.getElementById("formStatus");
+    const submitButton = document.getElementById("submitButton");
+    let currentLanguage = "en";
+
+    // Contact page reads the shared preferences selected on the WLS Home page.
+    // This page intentionally has no language or theme controls.
+    function applyLanguage(lang) {
+      currentLanguage = CONTACT_TEXT[lang] ? lang : "en";
+      document.documentElement.lang = currentLanguage;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.dataset.i18n;
+        if (CONTACT_TEXT[currentLanguage][key]) node.textContent = CONTACT_TEXT[currentLanguage][key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+        const key = node.dataset.i18nPlaceholder;
+        if (CONTACT_TEXT[currentLanguage][key]) node.placeholder = CONTACT_TEXT[currentLanguage][key];
+      });
+    }
+
+    try {
+      const savedLanguage = localStorage.getItem("ls-interface-language");
+      const savedTheme = localStorage.getItem("hiragana-theme");
+      if (savedLanguage && CONTACT_TEXT[savedLanguage]) currentLanguage = savedLanguage;
+      document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+    } catch (_) {
+      document.documentElement.dataset.theme = "light";
+    }
+    applyLanguage(currentLanguage);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      statusBox.textContent = "";
+      statusBox.className = "form-status";
+      if (!form.reportValidity()) return;
+
+      submitButton.disabled = true;
+      submitButton.textContent = CONTACT_TEXT[currentLanguage].sending;
+
+      try {
+        const formData = new FormData(form);
+        const encoded = new URLSearchParams();
+        for (const [key, value] of formData.entries()) encoded.append(key, value);
+
+        const response = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: encoded.toString()
+        });
+
+        if (!response.ok) throw new Error("Submission failed");
+        form.reset();
+        statusBox.textContent = CONTACT_TEXT[currentLanguage].success;
+        statusBox.classList.add("success");
+      } catch (error) {
+        statusBox.textContent = CONTACT_TEXT[currentLanguage].error;
+        statusBox.classList.add("error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = CONTACT_TEXT[currentLanguage].sendButton;
+      }
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiragana Learning_World Language Server</title>
+    <!-- Tailwind CSS লোড করা হচ্ছে -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: বাংলা, ইংরেজি ও জাপানি ফন্ট -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+            background-color: #faf9f6; /* ওয়ার্ম জাপানি অফ-হোয়াইট (Washi paper tone) */
+            background-image: radial-gradient(#e5e2dc 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .jp-char {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .romaji-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* কার্ড হোভার ইফেক্ট */
+        .kana-card {
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .kana-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* মোডাল অ্যানিমেশন */
+        @keyframes modalPop {
+            0% { transform: scale(0.94) translateY(8px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-modal {
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* স্ট্রোক অ্যানিমেশন পালস */
+        @keyframes strokeGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.78; transform: scale(1.03); }
+        }
+        .animate-stroke-preview {
+            animation: strokeGlow 2.4s ease-in-out infinite;
+        }
+
+        /* ড্রয়িং ক্যানভাসের জন্য টাচ স্ক্রল বন্ধ রাখা */
+        #tracing-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* Dark theme: একই লেআউট রেখে সব লেখা ও প্যানেলের কনট্রাস্ট বজায় রাখা */
+        html.dark body {
+            background-color: #0f172a;
+            background-image: radial-gradient(#263449 1px, transparent 1px);
+            color: #e2e8f0;
+        }
+        html.dark .bg-white { background-color: #172235 !important; }
+        html.dark .bg-white\/95 { background-color: rgba(23,34,53,.96) !important; }
+        html.dark .bg-white\/60 { background-color: rgba(23,34,53,.78) !important; }
+        html.dark .bg-stone-50, html.dark .bg-stone-50\/70 { background-color: #202d40 !important; }
+        html.dark .bg-stone-100 { background-color: #29384d !important; }
+        html.dark .bg-indigo-50, html.dark .bg-indigo-50\/60, html.dark .bg-indigo-50\/70 { background-color: #25334f !important; }
+        html.dark .bg-rose-50, html.dark .bg-rose-50\/60 { background-color: #482b3c !important; }
+        html.dark .bg-amber-50, html.dark .bg-amber-50\/80 { background-color: #493b26 !important; }
+        html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-slate-700 { color: #e5edf7 !important; }
+        html.dark .text-slate-600, html.dark .text-slate-500 { color: #bac7d8 !important; }
+        html.dark .text-slate-400 { color: #9aabc0 !important; }
+        html.dark .text-indigo-950, html.dark .text-indigo-900, html.dark .text-indigo-800, html.dark .text-indigo-900\/80 { color: #d7e3ff !important; }
+        html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #b9c9ff !important; }
+        html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color: #ffb8ce !important; }
+        html.dark .text-amber-900 { color: #ffe0a3 !important; }
+        html.dark .border-stone-100, html.dark .border-stone-200, html.dark .border-stone-200\/80, html.dark .border-stone-200\/90 { border-color: #3b4b61 !important; }
+        html.dark .border-indigo-100, html.dark .border-indigo-200 { border-color: #465a80 !important; }
+        html.dark .border-rose-200\/70, html.dark .border-rose-200 { border-color: #79445a !important; }
+        html.dark .border-amber-200\/80, html.dark .border-amber-200 { border-color: #75603b !important; }
+        html.dark input, html.dark select { color: #e5edf7 !important; background-color: #202d40 !important; border-color: #46566d !important; }
+        html.dark input::placeholder { color: #9aabc0 !important; }
+        html.dark .kana-card { background-image: linear-gradient(to bottom, #202d40, #172235) !important; border-color: #3b4b61 !important; }
+        html.dark .kana-card:hover { border-color: #818cf8 !important; }
+        html.dark .hover\:bg-stone-100:hover { background-color: #33445c !important; }
+        html.dark .hover\:bg-indigo-50:hover { background-color: #2b3b59 !important; }
+        html.dark .hover\:bg-rose-50:hover { background-color: #593448 !important; }
+        html.dark #tracing-canvas { background: #172235; }
+        html.dark footer { background-color: rgba(23,34,53,.78) !important; border-color: #3b4b61 !important; }
+        html.dark .text-indigo-100 { color: #d8e2ff !important; }
+        html.dark .text-white { color: #fff !important; }
+
+        /* কাস্টম স্ক্রলবার */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f0ec;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html.dark .brand-font.bg-clip-text { background-image:linear-gradient(to right,#f1f5f9,#c7d2fe,#fda4af) !important; }
+    </style>
+<style id="revision-pdf-modal-theme-fix">
+#revision-pdf-modal, #revision-pdf-modal * { color-scheme: light !important; }
+#revision-pdf-modal > section { background:#fff !important; color:#1e293b !important; }
+#revision-pdf-modal header { background:#fff !important; color:#334155 !important; }
+#revision-pdf-modal #revision-pdf-heading { color:#1e293b !important; }
+#revision-pdf-modal header p { color:#64748b !important; }
+#revision-pdf-modal #revision-pdf-close { color:#334155 !important; background:#f8fafc !important; border-color:#cbd5e1 !important; }
+#revision-pdf-modal #revision-pdf-close:hover { background:#e2e8f0 !important; }
+#revision-pdf-modal #revision-pdf-save { color:#fff !important; }
+</style>
+
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 selection:bg-rose-600 selection:text-white">
+
+    <!-- =====================================================================
+         ১. মেইন হেডার (Learn Japanese Together)
+    ====================================================================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-stone-200/90 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <!-- Utility controls stay in normal document flow; they never cover the title. -->
+            <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+                <label for="interface-language" class="text-xs sm:text-sm font-bold text-slate-600" data-i18n="interfaceLanguage">ওয়েবসাইটের ভাষা</label>
+                <select id="interface-language" onchange="changeInterfaceLanguage(this.value)" class="max-w-[145px] sm:max-w-none px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-500" aria-label="Website language">
+                    <option value="en">English</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="ja">日本語</option>
+                </select>
+                <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন করুন" aria-pressed="false" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-indigo-50 transition-colors">🌙 Dark</button>
+            </div>
+            <div class="flex flex-col items-center justify-center text-center">
+                <div class="inline-flex items-center gap-3">
+                    <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 text-white jp-char font-black text-2xl sm:text-3xl flex items-center justify-center shadow-md shadow-rose-200">あ</span>
+                    <h1 class="brand-font text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-rose-700 bg-clip-text text-transparent">Hiragana Learning</h1>
+                </div>
+                <p class="text-indigo-900/80 text-sm sm:text-base font-bold mt-1.5 tracking-wide" data-i18n="pageSubtitle">হিরাগানা শেখার ঘর · Hiragana Learning</p>
+                <p id="local-timezone" class="text-[11px] sm:text-xs text-slate-500 mt-1" aria-live="polite"></p>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         ২. সার্চ ও রো নেভিগেশন বার
+    ====================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/90 shadow-sm">
+            <div class="flex flex-col md:flex-row gap-3.5 items-stretch md:items-center justify-between">
+                
+                <!-- সার্চ ইনপুট -->
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </span>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        oninput="filterCharacters()"
+                        placeholder="অক্ষর, উচ্চারণ (যেমন: ka, shi, আ) বা রো খুঁজুন..." data-i18n-placeholder="searchPlaceholder" 
+                        class="w-full pl-11 pr-10 py-2.5 bg-stone-50 border border-stone-200 rounded-2xl text-sm sm:text-base focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                    >
+                    <button 
+                        id="clear-search-btn" 
+                        onclick="clearSearch()" 
+                        title="Clear search" data-i18n-title="clearCanvas"
+                        class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-rose-600 font-bold text-lg"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <!-- রো জাম্প ড্রপডাউন (মোবাইল ও ডেস্কটপের জন্য) -->
+                <div class="flex items-center gap-2">
+                    <label for="row-jump-select" class="text-xs sm:text-sm font-bold text-slate-600 whitespace-nowrap" data-i18n="jumpToRow">রো-তে যান:</label>
+                    <select 
+                        id="row-jump-select" 
+                        onchange="jumpToRow(this.value)"
+                        class="flex-1 md:w-52 px-3.5 py-2.5 bg-indigo-50/70 border border-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm rounded-2xl focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    >
+                        <option value="" data-i18n="allRows">সবগুলো রো (১ - ১০)</option>
+                        <option value="row-1">Row 1: あ - お (স্বরবর্ণ)</option>
+                        <option value="row-2">Row 2: か - こ (Ka-কলাম)</option>
+                        <option value="row-3">Row 3: さ - そ (Sa-কলাম)</option>
+                        <option value="row-4">Row 4: た - と (Ta-কলাম)</option>
+                        <option value="row-5">Row 5: な - の (Na-কলাম)</option>
+                        <option value="row-6">Row 6: は - ほ (Ha-কলাম)</option>
+                        <option value="row-7">Row 7: ま - も (Ma-কলাম)</option>
+                        <option value="row-8">Row 8: や - よ (Ya-কলাম)</option>
+                        <option value="row-9">Row 9: ら - ろ (Ra-কলাম)</option>
+                        <option value="row-10">Row 10: わ - ん (Wa-কলাম)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- কুইক রো পিল বাটন (দ্রুত স্ক্রল করার জন্য) -->
+            <div id="quick-row-pills" class="flex items-center gap-2 overflow-x-auto pt-3.5 mt-3.5 border-t border-stone-100 pb-1">
+                <!-- জাভাস্ক্রিপ্ট দিয়ে বাটনগুলো লোড হবে -->
+            </div>
+        </div>
+
+        <!-- নির্দেশিকা ব্যানার -->
+        <div class="mt-4 flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-600 bg-indigo-50/60 border border-indigo-100 rounded-2xl py-2.5 px-4 text-center">
+            <span data-i18n="tipBanner">💡 <strong>টিপস:</strong> যেকোনো অক্ষরের কার্ডে ক্লিক করলে উচ্চারণ, স্ট্রোক সংখ্যা, মনে রাখার কৌশল ও হাতে লেখার অনুশীলন বোর্ড খুলবে।</span>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         ৩. মূল স্টাডি পোর্টাল (১০টি রো কন্টেইনার)
+    ====================================================================== -->
+    <main id="study-portal-container" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-7">
+        <!-- ১০টি রো কন্টেইনার জাভাস্ক্রিপ্টের মাধ্যমে এখানে তৈরি হবে -->
+    </main>
+
+    <!-- সার্চে কিছু না পাওয়া গেলে মেসেজ -->
+    <div id="empty-search-state" class="hidden max-w-md mx-auto text-center py-12 px-4">
+        <div class="text-4xl mb-3">🔍</div>
+        <h3 class="text-lg font-bold text-slate-800" data-i18n="noResults">কোনো অক্ষর খুঁজে পাওয়া যায়নি</h3>
+        <p class="text-sm text-slate-500 mt-1" data-i18n="noResultsHint">অন্য কোনো উচ্চারণ (যেমন: ka, shi, tsu) বা বাংলা অক্ষর দিয়ে চেষ্টা করুন।</p>
+        <button onclick="clearSearch()" data-i18n="showAll" class="mt-4 px-5 py-2 bg-indigo-600 text-white text-sm font-bold rounded-xl shadow-sm hover:bg-indigo-700">
+            সব অক্ষর দেখুন
+        </button>
+    </div>
+
+    <!-- =====================================================================
+         ৪. কুইজ পেজে যাওয়ার বাটন (বটম সেকশন)
+    ====================================================================== -->
+    <section class="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-4 pb-12">
+        <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 rounded-3xl p-6 sm:p-8 text-center text-white shadow-xl relative overflow-hidden">
+            <div class="relative z-10">
+                <span class="inline-block text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2" data-i18n="practiceDone">
+                    শেখা শেষ?
+                </span>
+                <h2 class="text-xl sm:text-2xl font-bold" data-i18n="quizHeading">সবগুলো হিরাগানা অক্ষর ভালোভাবে দেখে নিয়েছেন?</h2>
+                <p class="text-indigo-100 text-xs sm:text-sm mt-1 max-w-lg mx-auto" data-i18n="quizDescription">
+                    এবার আলাদা কুইজ পোর্টালে গিয়ে শেখা যাচাই করুন।
+                </p>
+                <div class="mt-6">
+                    <a 
+                        href="hiragana_quiz(6).html" 
+                        class="inline-flex items-center justify-center gap-2 bg-white text-indigo-950 hover:bg-rose-50 active:scale-95 font-extrabold text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg transition-all"
+                    >
+                        <span data-i18n="quizButton">শেখা শেষ? এবার কুইজ দিন</span>
+                        <span class="text-rose-600 text-xl">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+ <!-- =====================================================================
+         ৫. ইন্টারঅ্যাক্টিভ ক্যারেক্টার লার্নিং মোডাল
+    ====================================================================== -->
+    <div id="char-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="handleModalBackdropClick(event)">
+        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-stone-200 overflow-hidden my-auto animate-modal" onclick="event.stopPropagation()">
+            
+            <!-- মোডাল হেডার -->
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white px-5 sm:px-7 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-row-badge" class="text-xs font-bold bg-rose-600 text-white px-2.5 py-1 rounded-lg">Row 1</span>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-bold" data-i18n="modalTitle">অক্ষর পরিচিতি ও অনুশীলন</h3>
+                </div>
+                <button onclick="closeCharModal()" aria-label="Close dialog" data-i18n-aria="closeDialog" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center text-xl leading-none transition-colors">
+                    &times;
+                </button>
+            </div>
+
+            <p id="content-language-note" class="hidden px-5 sm:px-7 pt-3 text-xs text-slate-500" data-i18n="banglaContentNote">Detailed writing tips and memory hints are currently in Bangla; Japanese characters and pronunciation remain unchanged.</p>
+            <!-- মোডাল বডি (২ কলাম লেআউট) -->
+            <div class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- বাম কলাম: অক্ষর, স্ট্রোক গাইড, অডিও ও নেমোনিক -->
+                <div class="flex flex-col justify-between space-y-4">
+                    
+                    <!-- অক্ষর প্রদর্শন এবং স্ট্রোক সংখ্যা -->
+                    <div class="bg-stone-50 border-2 border-stone-200/80 rounded-3xl p-4 relative flex flex-col items-center justify-center">
+                        <!-- স্ট্রোক সংখ্যা ব্যাজ -->
+                        <div class="w-full flex items-center justify-between text-xs font-bold text-slate-500 mb-1">
+                            <span class="bg-white px-2.5 py-1 rounded-lg border border-stone-200 text-indigo-700" id="modal-stroke-count">স্ট্রোক সংখ্যা: ৩টি</span>
+                            <button onclick="replayStrokeAnimation()" class="text-rose-600 hover:underline flex items-center gap-1">
+                                <span>↻</span> <span data-i18n="highlightCharacter">অক্ষর হাইলাইট</span>
+                            </button>
+                        </div>
+
+                        <!-- SVG গ্রিডসহ অক্ষর -->
+                        <div class="relative w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center my-1">
+                            <!-- জাপানি লেখার প্র্যাকটিস গ্রিড (Genkouyoushi cross guide) -->
+                            <svg class="absolute inset-0 w-full h-full text-stone-300 pointer-events-none" viewBox="0 0 100 100">
+                                <rect x="2" y="2" width="96" height="96" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                <line x1="50" y1="2" x2="50" y2="98" stroke="currentColor" stroke-width="1" stroke-dasharray="3,3"/>
+                                <line x1="2" y1="50" x2="98" y2="50" stroke="currentColor" stroke-width="1" stroke-dasharray="3,3"/>
+                            </svg>
+                            <span id="modal-kana-char" class="jp-char text-8xl sm:text-9xl font-bold text-slate-900 select-none animate-stroke-preview z-10">あ</span>
+                        </div>
+
+                        <!-- রোমাঞ্জি ও বাংলা উচ্চারণ -->
+                        <div class="flex items-center gap-3 mt-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-indigo-500">Romaji</span>
+                            <span id="modal-romaji" class="romaji-font text-2xl font-extrabold text-indigo-700 bg-indigo-50 px-3.5 py-0.5 rounded-xl border border-indigo-100">a</span>
+                            <span class="text-slate-300 font-bold">|</span>
+                            <span id="modal-bengali" class="text-xl font-bold text-rose-700 bg-rose-50 px-3.5 py-0.5 rounded-xl border border-rose-100">আ</span>
+                        </div>
+                        <p id="modal-pronunciation-note" class="hidden max-w-xs text-center text-xs text-slate-600 mt-2 leading-relaxed"></p>
+                    </div>
+
+                    <!-- স্ট্রোক লেখার ধাপ (Step-by-step Stroke Guide) -->
+                    <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5">
+                        <p class="text-xs font-bold text-indigo-900 mb-1 flex items-center gap-1.5">
+                            <span data-i18n="strokeGuideLabel">✍️ লেখার নিয়ম (Stroke Guide):</span>
+                        </p>
+                        <p id="modal-stroke-guide" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            প্রথমে ওপরের আনুভূমিক দাগটি বাম থেকে ডানে টানুন, এরপর ওপর থেকে নিচে বাঁকা দাগ এবং শেষে নিচের গোল প্যাঁচটি দিন।
+                        </p>
+                    </div>
+
+                    <!-- অডিও উচ্চারণ বাটন (Normal & Slow) -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button 
+                            type="button"
+                            onclick="speakKana(1.0)" 
+                            class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold py-2.5 px-3 rounded-2xl shadow-sm transition-all text-xs sm:text-sm"
+                        >
+                            <span>🔊</span> <span data-i18n="normalAudio">স্বাভাবিক উচ্চারণ</span>
+                        </button>
+                        <button 
+                            type="button"
+                            onclick="speakKana(0.55)" 
+                            class="flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 active:scale-95 text-rose-800 font-bold py-2.5 px-3 rounded-2xl transition-all text-xs sm:text-sm"
+                        >
+                            <span>🐢</span> <span data-i18n="slowAudio">ধীরে শুনুন (Slow)</span>
+                        </button>
+                    </div>
+                    <p id="audio-status-msg" class="hidden text-center text-xs text-amber-700 bg-amber-50 py-1 px-2 rounded-lg"></p>
+
+                    <!-- মনে রাখার কৌশল (Mnemonic Tip) -->
+                    <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5">
+                        <p class="text-xs font-bold text-amber-900 mb-1" data-i18n="mnemonicLabel">🧠 মনে রাখার কৌশল (Mnemonic Tip):</p>
+                        <p id="modal-mnemonic" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            দেখতে অনেকটা একটি আপেলের (Apple) মতো, যার ভেতরে ইংরেজি 'a' অক্ষরটি লুকিয়ে আছে।
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ডান কলাম: ইন্টারঅ্যাক্টিভ ক্যানভাস ট্রেসিং প্যাড -->
+                <div class="flex flex-col justify-between bg-stone-50 border border-stone-200/90 rounded-3xl p-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-bold text-slate-800" data-i18n="writingPractice">🖌️ হাতে লিখে অনুশীলন করুন</span>
+                            <button 
+                                type="button"
+                                onclick="clearTracingCanvas()" 
+                                class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-600 border border-stone-200 hover:border-rose-300 px-3 py-1.5 rounded-xl shadow-sm transition-colors"
+                            >
+                                <span data-i18n="clearCanvas">🗑️ Clear</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3" data-i18n="writingHint">নিচের হালকা অক্ষরটির ওপর মাউস বা আঙুল বুলিয়ে লেখার অভ্যাস করুন:</p>
+                    </div>
+
+                    <!-- ক্যানভাস কন্টেইনার -->
+                    <div class="relative w-full aspect-square max-w-[300px] mx-auto bg-white rounded-2xl border-2 border-dashed border-indigo-200 shadow-inner overflow-hidden">
+                        <canvas id="tracing-canvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- মোডালের ভেতরে আগের/পরের অক্ষরে যাওয়ার বাটন -->
+                    <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-stone-200">
+                        <button 
+                            type="button"
+                            id="prev-char-btn"
+                            onclick="navigateModalChar(-1)" 
+                            class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-xs sm:text-sm font-bold text-slate-700 transition-colors"
+                        >
+                            <span data-i18n="prevChar">← Previous character</span>
+                        </button>
+                        <button 
+                            type="button"
+                            id="next-char-btn"
+                            onclick="navigateModalChar(1)" 
+                            class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-xs sm:text-sm font-bold text-slate-700 transition-colors"
+                        >
+                            <span data-i18n="nextChar">Next character →</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ফুটার -->
+    <footer class="mt-auto py-6 text-center text-xs sm:text-sm text-slate-500 border-t border-stone-200/80 bg-white/60">
+        <p class="font-bold text-slate-700">© Copyright World Language Server 2026</p>
+        <p class="mt-0.5" data-i18n="footerText">সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন • Hiragana Study Portal</p>
+    </footer>
+<!-- =====================================================================
+         ৬. জাভাস্ক্রিপ্ট ডেটা ও ইন্টারঅ্যাক্টিভ লজিক
+    ====================================================================== -->
+    <script>
+        /**
+         * ===================================================================
+         * ৪৬টি হিরাগানা অক্ষরের সম্পূর্ণ ডেটাসেট (রোমাঞ্জি, বাংলা উচ্চারণ, স্ট্রোক ও নেমোনিক)
+         * ===================================================================
+         */
+        // Interface language changes presentation text only. Japanese learning data is never rewritten.
+        const UI_TEXT = {
+            bn: {
+                interfaceLanguage:'ওয়েবসাইটের ভাষা', pageSubtitle:'হিরাগানা শেখার ঘর · Hiragana Learning',
+                searchPlaceholder:'অক্ষর, উচ্চারণ (যেমন: ka, shi, আ) বা রো খুঁজুন...', jumpToRow:'রো-তে যান:', allRows:'সবগুলো রো (১ - ১০)',
+                tipBanner:'💡 টিপস: যেকোনো অক্ষরের কার্ডে ক্লিক করলে উচ্চারণ (Audio), স্ট্রোক সংখ্যা, মনে রাখার কৌশল এবং হাতে লেখার অনুশীলন বোর্ড খুলবে।',
+                noResults:'কোনো অক্ষর খুঁজে পাওয়া যায়নি', noResultsHint:'অন্য কোনো উচ্চারণ (যেমন: ka, shi, tsu) বা বাংলা অক্ষর দিয়ে চেষ্টা করুন।', showAll:'সব অক্ষর দেখুন',
+                practiceDone:'শেখা শেষ?', quizHeading:'সবগুলো হিরাগানা অক্ষর ভালোভাবে দেখে নিয়েছেন?', quizDescription:'এবার আলাদা কুইজ পোর্টালে গিয়ে শেখা যাচাই করুন।', quizButton:'শেখা শেষ? এবার কুইজ দিন',
+                modalTitle:'অক্ষর পরিচিতি ও অনুশীলন', highlightCharacter:'অক্ষর হাইলাইট', strokeGuideLabel:'✍️ লেখার নিয়ম (Stroke Guide):', normalAudio:'স্বাভাবিক উচ্চারণ', slowAudio:'ধীরে শুনুন (Slow)', mnemonicLabel:'🧠 মনে রাখার কৌশল (Mnemonic Tip):',
+                writingPractice:'🖌️ হাতে লিখে অনুশীলন করুন', writingHint:'নিচের হালকা অক্ষরটির ওপর মাউস বা আঙুল বুলিয়ে লেখার অভ্যাস করুন:', footerText:'সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন • Hiragana Learning',
+                banglaContentNote:'জাপানি অক্ষর, Romaji ও উচ্চারণ অপরিবর্তিত থাকবে।',
+                strokeCount:'স্ট্রোক', banglaSound:'বাংলা উচ্চারণ', prevChar:'← আগের অক্ষর', nextChar:'পরের অক্ষর →', clearCanvas:'🗑️ মুছে ফেলুন', closeDialog:'বন্ধ করুন', pdfButton:'রিভিশন PDF ডাউনলোড', pdfTitle:'হিরাগানা রিভিশন শিট', pdfPractice:'নিজে লিখে অনুশীলন করুন', pdfNote:'এই শিটটি অফলাইনে পুনরাবৃত্তির জন্য। বিস্তারিত অডিও ও ইন্টারঅ্যাক্টিভ অনুশীলনের জন্য World Language Server-এ ফিরে আসুন।', rowNames:['স্বরবর্ণ','কা-সারি','সা-সারি','তা-সারি','না-সারি','হা-সারি','মা-সারি','ইয়া-সারি','রা-সারি','ওয়া-সারি'], rowSubtitles:['জাপানি ভাষার মূল ৫টি স্বরবর্ণ','Ka-সারির ৫টি হিরাগানা অক্ষর','Sa-সারির ৫টি হিরাগানা অক্ষর','Ta-সারির ৫টি হিরাগানা অক্ষর','Na-সারির ৫টি হিরাগানা অক্ষর','Ha-সারির ৫টি হিরাগানা অক্ষর','Ma-সারির ৫টি হিরাগানা অক্ষর','Ya-সারির ৩টি হিরাগানা অক্ষর','Ra-সারির ৫টি হিরাগানা অক্ষর','Wa-সারির শেষ ৩টি মৌলিক অক্ষর'],
+                rowTitle:(i)=>`Row ${i+1}: ${['あ - お','か - こ','さ - そ','た - と','な - の','は - ほ','ま - も','や - よ','ら - ろ','わ - ん'][i]} (${['স্বরবর্ণ','কা-সারি','সা-সারি','তা-সারি','না-সারি','হা-সারি','মা-সারি','ইয়া-সারি','রা-সারি','ওয়া-সারি'][i]})`,
+                strokeCountLabel:(n)=>`স্ট্রোক সংখ্যা: ${toBengaliNumber(n)}টি`, modalCharacter:(kana,romaji)=>`${kana} (${romaji}) — অক্ষর পরিচিতি`, rowLabel:(i)=>`Row ${i+1}`,
+                audioUnsupported:'দুঃখিত, আপনার ব্রাউজারে অডিও স্পিচ সাপোর্ট নেই।', audioStarting:'জাপানি উচ্চারণ চালু হচ্ছে…', audioDefault:'জাপানি ভয়েস পাওয়া যায়নি; ডিভাইসের ডিফল্ট ভয়েসে চেষ্টা করা হচ্ছে। সঠিক উচ্চারণের জন্য Japanese voice pack প্রয়োজন হতে পারে।', audioPlaying:'অডিও চলছে…',
+                themeLight:'☀️ হালকা', themeDark:'🌙 অন্ধকার', localTimeZone:(tz)=>`আপনার ডিভাইসের স্থানীয় Time Zone: ${tz}`
+            },
+            en: {
+                interfaceLanguage:'Interface language', pageSubtitle:'Hiragana Learning · Beginner Study Guide', searchPlaceholder:'Search kana, romaji (e.g. ka, shi) or row...', jumpToRow:'Jump to row:', allRows:'All rows (1–10)',
+                tipBanner:'💡 Tip: Select any character card to open its Japanese audio, stroke count, memory hint and handwriting practice board.',
+                noResults:'No characters found', noResultsHint:'Try another romaji spelling (such as ka, shi, tsu) or kana character.', showAll:'Show all characters',
+                practiceDone:'Finished learning?', quizHeading:'Have you reviewed all the Hiragana characters?', quizDescription:'Continue to the separate quiz portal to check what you have learned.', quizButton:'Ready? Go to the quiz',
+                modalTitle:'Character guide and practice', highlightCharacter:'Highlight character', strokeGuideLabel:'✍️ Writing guide:', normalAudio:'Normal pronunciation', slowAudio:'Listen slowly', mnemonicLabel:'🧠 Memory hint:',
+                writingPractice:'🖌️ Handwriting practice', writingHint:'Trace over the faint character below using your mouse or finger:', footerText:'Learn Japanese step by step • Hiragana Learning',
+                banglaContentNote:'Japanese characters, Romaji and pronunciation remain unchanged.',
+                strokeCount:'strokes', banglaSound:'Pronunciation', prevChar:'← Previous character', nextChar:'Next character →', clearCanvas:'🗑️ Clear', closeDialog:'Close dialog', pdfButton:'Download Revision PDF', pdfTitle:'Hiragana Revision Sheet', pdfPractice:'Writing practice', pdfNote:'Use this sheet for offline revision. Return to World Language Server for audio and interactive learning tools.', rowNames:['Vowels','Ka row','Sa row','Ta row','Na row','Ha row','Ma row','Ya row','Ra row','Wa row'], rowSubtitles:['The five basic Japanese vowels','Five Hiragana characters in the Ka row','Five Hiragana characters in the Sa row','Five Hiragana characters in the Ta row','Five Hiragana characters in the Na row','Five Hiragana characters in the Ha row','Five Hiragana characters in the Ma row','Three Hiragana characters in the Ya row','Five Hiragana characters in the Ra row','The final three basic Hiragana characters'],
+                rowTitle:(i)=>`Row ${i+1}: ${['あ - お','か - こ','さ - そ','た - と','な - の','は - ほ','ま - も','や - よ','ら - ろ','わ - ん'][i]} (${['Vowels','Ka row','Sa row','Ta row','Na row','Ha row','Ma row','Ya row','Ra row','Wa row'][i]})`,
+                strokeCountLabel:(n)=>`Stroke count: ${n}`, modalCharacter:(kana,romaji)=>`${kana} (${romaji}) — character guide`, rowLabel:(i)=>`Row ${i+1}`,
+                audioUnsupported:'Sorry, speech audio is not supported by this browser.', audioStarting:'Starting Japanese pronunciation…', audioDefault:'A Japanese voice was not found. The device default voice will be tried; a Japanese voice pack may be needed for accurate pronunciation.', audioPlaying:'Playing audio…',
+                themeLight:'☀️ Light', themeDark:'🌙 Dark', localTimeZone:(tz)=>`Your device time zone: ${tz}`
+            },
+            ja: {
+                interfaceLanguage:'表示言語', pageSubtitle:'ひらがな学習 · 基礎ガイド', searchPlaceholder:'かな・ローマ字（ka、shi など）・行を検索...', jumpToRow:'行へ移動:', allRows:'すべての行 (1〜10)',
+                tipBanner:'💡 文字カードを選ぶと、日本語音声、画数、覚え方のヒント、手書き練習を表示します。',
+                noResults:'文字が見つかりません', noResultsHint:'別のローマ字またはひらがなで検索してください。', showAll:'すべての文字を表示',
+                practiceDone:'学習は終わりましたか？', quizHeading:'ひらがな46文字を確認しましたか？', quizDescription:'別のクイズページで学習内容を確認できます。', quizButton:'クイズページへ',
+                modalTitle:'文字ガイドと練習', highlightCharacter:'文字をハイライト', strokeGuideLabel:'✍️ 書き方ガイド:', normalAudio:'通常の発音', slowAudio:'ゆっくり聞く', mnemonicLabel:'🧠 覚え方のヒント:',
+                writingPractice:'🖌️ 手書き練習', writingHint:'下の薄い文字をマウスまたは指でなぞってください。', footerText:'日本語を一歩ずつ学ぼう · ひらがな学習',
+                banglaContentNote:'日本語の文字、ローマ字、発音は変わりません。',
+                strokeCount:'画', banglaSound:'発音', prevChar:'← 前の文字', nextChar:'次の文字 →', clearCanvas:'🗑️ クリア', closeDialog:'ダイアログを閉じる', pdfButton:'復習シートをダウンロード', pdfTitle:'ひらがな復習シート', pdfPractice:'書く練習', pdfNote:'オフライン復習用シートです。音声やインタラクティブ学習には World Language Serverをご利用ください。', rowNames:['母音','か行','さ行','た行','な行','は行','ま行','や行','ら行','わ行'], rowSubtitles:['日本語の基本母音5文字','か行のひらがな5文字','さ行のひらがな5文字','た行のひらがな5文字','な行のひらがな5文字','は行のひらがな5文字','ま行のひらがな5文字','や行のひらがな3文字','ら行のひらがな5文字','基本ひらがなの最後の3文字'],
+                rowTitle:(i)=>`第${i+1}行：${['あ - お','か - こ','さ - そ','た - と','な - の','は - ほ','ま - も','や - よ','ら - ろ','わ - ん'][i]}（${['母音','か行','さ行','た行','な行','は行','ま行','や行','ら行','わ行'][i]}）`,
+                strokeCountLabel:(n)=>`画数：${n}`, modalCharacter:(kana,romaji)=>`${kana} (${romaji}) — 文字ガイド`, rowLabel:(i)=>`第${i+1}行`,
+                audioUnsupported:'このブラウザでは音声読み上げに対応していません。', audioStarting:'日本語の発音を開始します…', audioDefault:'日本語音声が見つかりません。正確な発音には日本語音声パックが必要な場合があります。', audioPlaying:'音声を再生中…',
+                themeLight:'☀️ ライト', themeDark:'🌙 ダーク', localTimeZone:(tz)=>`端末のタイムゾーン：${tz}`
+            }
+        };
+        let currentInterfaceLanguage = 'en';
+        function ui(key) { return (UI_TEXT[currentInterfaceLanguage] || UI_TEXT.en)[key] ?? UI_TEXT.en[key] ?? key; }
+        function localizedSound(item) {
+            // The Romaji line remains unchanged; this adjacent line follows the selected interface language.
+            if (currentInterfaceLanguage === 'bn') return item.bn || item.romaji;
+            if (currentInterfaceLanguage === 'ja') {
+                const code = item.kana.codePointAt(0);
+                const counterpart = code >= 0x3040 && code <= 0x309F
+                    ? String.fromCodePoint(code + 0x60)
+                    : code >= 0x30A0 && code <= 0x30FF
+                        ? String.fromCodePoint(code - 0x60)
+                        : item.kana;
+                return `読み: ${counterpart}`;
+            }
+            const vowelSounds = {a:'ah', i:'ee', u:'oo', e:'eh', o:'oh'};
+            const ending = item.romaji.slice(-1);
+            const sound = vowelSounds[ending] || item.romaji;
+            const onset = item.romaji.slice(0, -1);
+            return `Sound: ${onset}${sound}`;
+        }
+        function localizedStudyGuide(item) {
+            if (currentInterfaceLanguage === 'bn') return item.strokeGuide || `এই অক্ষরটি প্রচলিত জাপানি স্ট্রোক অর্ডার অনুযায়ী লিখুন। মোট ${toBengaliNumber(item.strokes)}টি স্ট্রোক।`;
+            if (currentInterfaceLanguage === 'ja') return `この文字を標準的な日本語の筆順で書いてください。画数: ${item.strokes}画。`;
+            return `Write ${item.kana} in the standard Japanese stroke order. Total strokes: ${item.strokes}.`;
+        }
+        function localizedMnemonic(item) {
+            if (currentInterfaceLanguage === 'bn') return item.mnemonic || `মনে রাখার অনুশীলন: ${item.kana} দেখুন, “${item.romaji}” বলুন এবং কয়েকবার লিখুন।`;
+            if (currentInterfaceLanguage === 'ja') return `覚え方: ${item.kana}を見て「${item.romaji}」と発音し、何度か書いて練習しましょう。`;
+            return `Memory practice: look at ${item.kana}, say “${item.romaji}”, then write it several times.`;
+        }
+        function changeInterfaceLanguage(lang) {
+            if (!UI_TEXT[lang]) lang = 'en';
+            currentInterfaceLanguage = lang;
+            try { localStorage.setItem('ls-interface-language', lang); } catch(e) {}
+            document.documentElement.lang = lang;
+            document.documentElement.dir = 'ltr';
+            const langControl = document.getElementById('interface-language'); if (langControl) langControl.setAttribute('aria-label', ui('interfaceLanguage'));
+            const themeControl = document.getElementById('theme-toggle'); if (themeControl) themeControl.setAttribute('aria-label', lang === 'bn' ? 'থিম পরিবর্তন করুন' : lang === 'ja' ? 'テーマを切り替える' : 'Toggle theme');
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = ui(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = ui(el.dataset.i18nPlaceholder); });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = ui(el.dataset.i18nTitle); });
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', ui(el.dataset.i18nAria)); });
+            const selector = document.getElementById('interface-language');
+            if (selector) selector.value = lang;
+            const jump = document.getElementById('row-jump-select');
+            if (jump) {
+                jump.innerHTML = `<option value="">${ui('allRows')}</option>` + HIRAGANA_STUDY_DATA.map((r,i)=>`<option value="${r.rowId}">${ui('rowLabel')(i)}: ${['あ - お','か - こ','さ - そ','た - と','な - の','は - ほ','ま - も','や - よ','ら - ろ','わ - ん'][i]}</option>`).join('');
+            }
+            renderQuickRowPills();
+            const search = document.getElementById('search-input');
+            renderStudyPortal(search ? search.value : '');
+            if (activeCharIndex >= 0 && !document.getElementById('char-modal').classList.contains('hidden')) openCharModal(activeCharIndex);
+            updateTimezoneLabel();
+            applyTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+        function updateTimezoneLabel() {
+            const el = document.getElementById('local-timezone');
+            if (!el) return;
+            let tz = 'Asia/Dhaka';
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch(e) {}
+            el.textContent = ui('localTimeZone')(tz);
+        }
+
+        const HIRAGANA_STUDY_DATA = [
+            {
+                rowId: 'row-1',
+                rowNumber: 'Row 1',
+                title: 'Row 1: あ - お (স্বরবর্ণ / Vowels)',
+                subtitle: 'জাপানি ভাষার মূল ৫টি স্বরবর্ণ',
+                chars: [
+                    {
+                        kana: 'あ', romaji: 'a', bn: 'আ', strokes: 3,
+                        strokeGuide: '১) ওপরের আড়াআড়ি দাগ (বাম থেকে ডানে), ২) ওপর থেকে নিচে সামান্য বাঁকা লম্বা দাগ, ৩) নিচের গোল প্যাঁচটি ঘুরিয়ে দিন।',
+                        mnemonic: 'দেখতে অনেকটা একটি আপেলের (Apple) মতো, যার ভেতরে ইংরেজি ছোট হাতের "a" অক্ষরটি লুকিয়ে আছে।'
+                    },
+                    {
+                        kana: 'い', romaji: 'i', bn: 'ই', strokes: 2,
+                        strokeGuide: '১) বাম পাশের লম্বা বাঁকা দাগটি নিচে ছোট হুক দিয়ে শেষ করুন, ২) ডান পাশে তুলনামূলক ছোট একটি বাঁকা দাগ দিন।',
+                        mnemonic: 'পাশাপাশি দুটি ইল মাছ (Eels) সাঁতার কাটছে—বাম পাশেরটি বড় এবং ডান পাশেরটি ছোট।'
+                    },
+                    {
+                        kana: 'う', romaji: 'u', bn: 'উ', strokes: 2,
+                        strokeGuide: '১) ওপরে ছোট একটি তির্যক দাগ দিন, ২) নিচে অর্ধচন্দ্রের মতো বাঁকা দাগ টেনে নিচে নামান।',
+                        mnemonic: 'একজন মানুষ উপুড় হয়ে শুয়ে আছে এবং পিঠে আঘাত পেয়ে "উ" (U) শব্দ করছে!'
+                    },
+                    {
+                        kana: 'え', romaji: 'e', bn: 'এ', strokes: 2,
+                        strokeGuide: '১) ওপরে ছোট একটি তির্যক দাগ দিন, ২) নিচে ইংরেজি "Z" এর মতো টেনে শেষে সামান্য ঢেউ খেলিয়ে দিন।',
+                        mnemonic: 'দেখতে অনেকটা একটি এক্সোটিক পাখি (Exotic bird) ডানা মেলে উড়ছে এমন মনে হয়।'
+                    },
+                    {
+                        kana: 'お', romaji: 'o', bn: 'ও', strokes: 3,
+                        strokeGuide: '১) ওপরের আড়াআড়ি দাগ, ২) নিচে নেমে গোল লুপ ঘুরিয়ে ডানে যান, ৩) ওপরে ডান পাশে একটি ছোট ফোঁটা দিন।',
+                        mnemonic: 'একজন গলফ খেলোয়াড় বল মারছেন এবং বলটি উড়ে গিয়ে পাশে "o" আকারের গর্তে পড়ছে।'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-2',
+                rowNumber: 'Row 2',
+                title: 'Row 2: か - こ (Ka-কলাম)',
+                subtitle: 'Ka-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'か', romaji: 'ka', bn: 'কা', strokes: 3,
+                        strokeGuide: '১) বাম থেকে ডানে গিয়ে নিচে হুক দিন, ২) ওপর থেকে নিচে তির্যক দাগ, ৩) ডান পাশে ছোট একটি দাগ দিন।',
+                        mnemonic: 'একটি ছুরি (Knife/Katana) দিয়ে কোনো কিছু কাটা হচ্ছে, আর পাশে একটি টুকরো ছিটকে পড়েছে।'
+                    },
+                    {
+                        kana: 'き', romaji: 'ki', bn: 'কি', strokes: 4,
+                        strokeGuide: '১) ওপরে দুটি সমান্তরাল আড়াআড়ি দাগ, ২) মাঝখান দিয়ে তির্যক লম্বা দাগ, ৩) নিচে বাঁকা অর্ধবৃত্তাকার দাগ।',
+                        mnemonic: 'দেখতে ঠিক একটি পুরনো দিনের চাবির (Key) মতো!'
+                    },
+                    {
+                        kana: 'く', romaji: 'ku', bn: 'কু', strokes: 1,
+                        strokeGuide: '১) এক টানে ওপর থেকে বামে কোণ তৈরি করে নিচে ডানে নামিয়ে দিন (অনেকটা "<" চিহ্নের মতো)।',
+                        mnemonic: 'একটি কোকিল পাখির (Cuckoo bird) খোলা ঠোঁট, যেটি "কু-কু" করে ডাকছে।'
+                    },
+                    {
+                        kana: 'け', romaji: 'ke', bn: 'কে', strokes: 3,
+                        strokeGuide: '১) বামে সামান্য বাঁকা লম্বা দাগ (নিচে হুকসহ), ২) ডানে ছোট আড়াআড়ি দাগ, ৩) তার মাঝখান দিয়ে নিচে বাঁকা দাগ।',
+                        mnemonic: 'দেখতে একটি কাঠের পিপে বা কেগ (Keg)-এর মতো।'
+                    },
+                    {
+                        kana: 'こ', romaji: 'ko', bn: 'কো', strokes: 2,
+                        strokeGuide: '১) ওপরে সামান্য বাঁকা আড়াআড়ি দাগ (শেষে ছোট হুক), ২) নিচে আরেকটি বাঁকা আড়াআড়ি দাগ।',
+                        mnemonic: 'দুটি কয়েন (Coins) ওপর-নিচ সমান্তরালভাবে রাখা আছে।'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-3',
+                rowNumber: 'Row 3',
+                title: 'Row 3: さ - そ (Sa-কলাম)',
+                subtitle: 'Sa-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'さ', romaji: 'sa', bn: 'সা', strokes: 3,
+                        strokeGuide: '১) ওপরে আড়াআড়ি দাগ, ২) মাঝখান দিয়ে তির্যক দাগ, ৩) নিচে আলাদাভাবে বাঁকা একটি দাগ দিন।',
+                        mnemonic: 'দেখতে অনেকটা "き" (Ki)-এর মতো, তবে নিচে একটি দাগ কম—এ যেন স্যান্ডউইচ (Sandwich) বা হাসিমুখ।'
+                    },
+                    {
+                        kana: 'し', romaji: 'shi', bn: 'শি', strokes: 1,
+                        strokeGuide: '১) এক টানে ওপর থেকে সোজা নিচে নেমে ডান দিকে গোল করে ওপরে তুলে দিন।',
+                        mnemonic: 'একটি মাছ ধরার বড়শি (Fishing hook) বা মেয়েদের লম্বা চুলের (She) মতো।'
+                    },
+                    {
+                        kana: 'す', romaji: 'su', bn: 'সু', strokes: 2,
+                        strokeGuide: '১) ওপরে আড়াআড়ি দাগ, ২) মাঝখান দিয়ে নিচে নেমে একটি গোল লুপ ঘুরিয়ে নিচে নামান।',
+                        mnemonic: 'একটি দোলনায় (Swing) দোল খেয়ে নিচে নামার দৃশ্য।'
+                    },
+                    {
+                        kana: 'せ', romaji: 'se', bn: 'সে', strokes: 3,
+                        strokeGuide: '১) লম্বা আড়াআড়ি দাগ, ২) ডান পাশে ছোট লম্বা দাগ (হুকসহ), ৩) বাম পাশে লম্বা দাগ টেনে নিচে ডানে ঘোরান।',
+                        mnemonic: 'একটি চেয়ারে বসে কেউ কিছু বলছে (Say)।'
+                    },
+                    {
+                        kana: 'そ', romaji: 'so', bn: 'সো', strokes: 1,
+                        strokeGuide: '১) এক টানে ওপরে "Z" এর মতো লিখে নিচে ইংরেজি "C" এর মতো গোল করে শেষ করুন।',
+                        mnemonic: 'একটি সেলাই মেশিনের (Sewing) জিগজ্যাগ সেলাইয়ের মতো।'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-4',
+                rowNumber: 'Row 4',
+                title: 'Row 4: た - と (Ta-কলাম)',
+                subtitle: 'Ta-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'た', romaji: 'ta', bn: 'তা', strokes: 4,
+                        strokeGuide: '১-২) বাম পাশে যোগ চিহ্নের (+) মতো দুটি দাগ, ৩-৪) ডান পাশে "こ" (Ko)-এর মতো দুটি ছোট দাগ।',
+                        mnemonic: 'দেখতে ঠিক ইংরেজি "ta" অক্ষর দুটি পাশাপাশি লেখা আছে এমন মনে হয়!'
+                    },
+                    {
+                        kana: 'ち', romaji: 'chi', bn: 'চি', strokes: 2,
+                        strokeGuide: '১) ওপরে আড়াআড়ি দাগ, ২) নিচে নেমে গোল পেট ঘুরিয়ে নিচে নামান (অনেকটা সংখ্যা ৫-এর মতো)।',
+                        mnemonic: 'দেখতে ইংরেজি সংখ্যা "5"-এর মতো, আর চিয়ারলিডাররা (Cheerleader) হাত তুলে উল্লাস করছে।'
+                    },
+                    {
+                        kana: 'つ', romaji: 'tsu', bn: 'ৎসু', strokes: 1,
+                        strokeGuide: '১) এক টানে বাম থেকে ডানে বড় ঢেউয়ের মতো ঘুরিয়ে নিচে বামে নিয়ে আসুন।',
+                        mnemonic: 'সমুদ্রের বিশাল সুনামি (Tsunami) ঢেউ আছড়ে পড়ছে!'
+                    },
+                    {
+                        kana: 'て', romaji: 'te', bn: 'তে', strokes: 1,
+                        strokeGuide: '১) এক টানে বাম থেকে ডানে গিয়ে নিচে বাঁকা "C" এর মতো ঘুরিয়ে দিন।',
+                        mnemonic: 'একটি কুকুরের লেজ (Tail) নিচের দিকে বাঁকানো আছে।'
+                    },
+                    {
+                        kana: 'と', romaji: 'to', bn: 'তো', strokes: 2,
+                        strokeGuide: '১) ওপর থেকে তির্যক ছোট দাগ, ২) ডান পাশ থেকে ঘুরে এসে গোল করে ডানে বেরিয়ে যান।',
+                        mnemonic: 'মানুষের পায়ের আঙুলে (Toe) একটি কাঁটা বিঁধে আছে।'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-5',
+                rowNumber: 'Row 5',
+                title: 'Row 5: な - の (Na-কলাম)',
+                subtitle: 'Na-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'な', romaji: 'na', bn: 'না', strokes: 4,
+                        strokeGuide: '১-২) বামে যোগ চিহ্নের মতো দুটি দাগ, ৩) ডানে ছোট তির্যক দাগ, ৪) নিচে নেমে গিঁটের মতো লুপ ঘুরিয়ে দিন।',
+                        mnemonic: 'একজন মানুষ হাঁটু গেড়ে (Kneeling) প্রার্থনা করছেন এবং পাশে একটি ক্রস চিহ্ন আছে।'
+                    },
+                    {
+                        kana: 'に', romaji: 'ni', bn: 'নি', strokes: 3,
+                        strokeGuide: '১) বাম পাশে লম্বা বাঁকা দাগ, ২-৩) ডান পাশে "こ" (Ko)-এর মতো দুটি ছোট আড়াআড়ি দাগ।',
+                        mnemonic: 'একটি মানুষের হাঁটুর (Knee) পাশ থেকে হাড় দেখা যাচ্ছে।'
+                    },
+                    {
+                        kana: 'ぬ', romaji: 'nu', bn: 'নু', strokes: 2,
+                        strokeGuide: '১) ওপর থেকে নিচে বাঁকা দাগ, ২) ওপর থেকে ঘুরে এসে বড় পেট বানিয়ে শেষে ছোট একটি লুপ দিন।',
+                        mnemonic: 'চপস্টিক দিয়ে নুডলস (Noodles) পেঁচিয়ে তোলা হচ্ছে।'
+                    },
+                    {
+                        kana: 'ね', romaji: 'ne', bn: 'নে', strokes: 2,
+                        strokeGuide: '১) বাম পাশে সোজা লম্বা দাগ, ২) বাম থেকে ডানে জিগজ্যাগ করে ঘুরে শেষে ছোট লুপ দিন।',
+                        mnemonic: 'একটি বিড়াল (Neko) গাছের গুঁড়ির পাশে কুণ্ডলী পাকিয়ে শুয়ে আছে।'
+                    },
+                    {
+                        kana: 'の', romaji: 'no', bn: 'নো', strokes: 1,
+                        strokeGuide: '১) এক টানে মাঝখান থেকে নিচে বামে ঘুরে বড় গোল বৃত্তের মতো ঘুরিয়ে নিচে শেষ করুন।',
+                        mnemonic: 'দেখতে ঠিক "No Entry" বা নিষেধাজ্ঞা চিহ্নের মতো!'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-6',
+                rowNumber: 'Row 6',
+                title: 'Row 6: は - ほ (Ha-কলাম)',
+                subtitle: 'Ha-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'は', romaji: 'ha', bn: 'হা', strokes: 3,
+                        strokeGuide: '১) বামে লম্বা দাগ, ২) ডানে আড়াআড়ি দাগ, ৩) ওপর থেকে নিচে নেমে শেষে ছোট গোল লুপ দিন।',
+                        mnemonic: 'দেখতে ইংরেজি "H" এবং "a" একসাথে লেখা আছে—যেন কেউ "Ha!" বলে হাসছে।'
+                    },
+                    {
+                        kana: 'ひ', romaji: 'hi', bn: 'হি', strokes: 1,
+                        strokeGuide: '১) এক টানে বাম থেকে ডানে উঠে নিচে গভীর "U" এর মতো ঘুরে ওপরে উঠে ডানে নামুন।',
+                        mnemonic: 'কেউ মুখ বড় করে হাসছে এবং "হি-হি" (He-he) শব্দ করছে!'
+                    },
+                    {
+                        kana: 'ふ', romaji: 'fu', bn: 'ফু (আনুমানিক)', strokes: 4, pronunciationNote: 'ふ-এর উচ্চারণকে সাধারণত fu লেখা হয়, তবে এটি বাংলা “ফু”-এর হুবহু একই ধ্বনি নয়।',
+                        strokeGuide: '১) ওপরে ছোট ফোঁটা, ২) মাঝখানে বাঁকা হুক, ৩) বামে ছোট ফোঁটা, ৪) ডানে ছোট ফোঁটা।',
+                        mnemonic: 'জাপানের বিখ্যাত মাউন্ট ফুজি (Mount Fuji) পর্বতের চূড়া ও দুই পাশের মেঘ।'
+                    },
+                    {
+                        kana: 'へ', romaji: 'he', bn: 'হে', strokes: 1,
+                        strokeGuide: '১) এক টানে বাম থেকে ওপরে উঠে কোণ তৈরি করে ডান দিকে নিচে নামিয়ে দিন।',
+                        mnemonic: 'একটি পাহাড়ের চূড়ায় উঠতে উঠতে ক্লান্ত হয়ে "হে-হে" (Huffing) করে হাঁপানো।'
+                    },
+                    {
+                        kana: 'ほ', romaji: 'ho', bn: 'হো', strokes: 4,
+                        strokeGuide: '১) বামে লম্বা দাগ, ২-৩) ডানে দুটি সমান্তরাল আড়াআড়ি দাগ, ৪) মাঝখান দিয়ে নেমে নিচে গোল লুপ দিন।',
+                        mnemonic: 'দেখতে "は" (Ha)-এর মতোই, তবে ওপরে একটি অতিরিক্ত টুপি বা ছাদ আছে—যেন সান্তা ক্লজের "Ho Ho Ho"!'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-7',
+                rowNumber: 'Row 7',
+                title: 'Row 7: ま - も (Ma-কলাম)',
+                subtitle: 'Ma-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'ま', romaji: 'ma', bn: 'মা', strokes: 3,
+                        strokeGuide: '১-২) ওপরে দুটি সমান্তরাল আড়াআড়ি দাগ, ৩) মাঝখান দিয়ে সোজা নিচে নেমে গোল লুপ ঘুরিয়ে দিন।',
+                        mnemonic: 'একজন মা (Mama) দুই হাত বাড়িয়ে সন্তানকে জড়িয়ে ধরছেন।'
+                    },
+                    {
+                        kana: 'み', romaji: 'mi', bn: 'মি', strokes: 2,
+                        strokeGuide: '১) ওপরে "2" এর মতো লিখে নিচে লুপ ঘুরিয়ে ডানে যান, ২) ডান পাশে তির্যক একটি দাগ দিন।',
+                        mnemonic: 'দেখতে সংখ্যা "21"-এর মতো—যেন ২১তম জন্মদিনে নিজেকে (Me) শুভেচ্ছা জানানো।'
+                    },
+                    {
+                        kana: 'む', romaji: 'mu', bn: 'মু', strokes: 3,
+                        strokeGuide: '১) আড়াআড়ি দাগ, ২) নিচে নেমে লুপ ঘুরিয়ে ডানে ওপরে তুলুন, ৩) ডান ওপরে ছোট একটি ফোঁটা দিন।',
+                        mnemonic: 'একটি গরুর মুখের ছবি, যেটি "মু-উ" (Moo) করে ডাকছে!'
+                    },
+                    {
+                        kana: 'め', romaji: 'me', bn: 'মে', strokes: 2,
+                        strokeGuide: '১) ওপর থেকে নিচে বাঁকা দাগ, ২) ডান থেকে বামে ঘুরে বড় গোল পেট বানিয়ে শেষ করুন (লুপ ছাড়া)।',
+                        mnemonic: 'জাপানি ভাষায় "Me" মানে চোখ—দেখতে ঠিক একটি চোখের মণির মতো।'
+                    },
+                    {
+                        kana: 'も', romaji: 'mo', bn: 'মো', strokes: 3,
+                        strokeGuide: '১) ওপর থেকে নিচে নেমে নিচের দিকে বড় হুক দিন, ২-৩) মাঝখানে দুটি সমান্তরাল আড়াআড়ি দাগ দিন।',
+                        mnemonic: 'একটি মাছ ধরার বড়শিতে আরও বেশি (More) টোপ লাগানো হয়েছে।'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-8',
+                rowNumber: 'Row 8',
+                title: 'Row 8: や - よ (Ya-কলাম)',
+                subtitle: 'Ya-row-এর ৩টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'や', romaji: 'ya', bn: 'ইয়া', strokes: 3,
+                        strokeGuide: '১) বাম থেকে ডানে গিয়ে নিচে বাঁকা করুন, ২) ওপরে ডান পাশে ছোট ফোঁটা দিন, ৩) বাম পাশ দিয়ে তির্যক লম্বা দাগ দিন।',
+                        mnemonic: 'একটি ইয়াক (Yak) বা পাহাড়ি ষাঁড়ের শিং ও মুখের অবয়ব।'
+                    },
+                    {
+                        kana: 'ゆ', romaji: 'yu', bn: 'ইউ', strokes: 2,
+                        strokeGuide: '১) বামে লম্বা দাগ দিয়ে ডানে বড় গোল বৃত্ত ঘুরিয়ে বামে আনুন, ২) মাঝখান দিয়ে নিচে লম্বা দাগ টানুন।',
+                        mnemonic: 'দেখতে একটি মাছের মতো—যেন অ্যাকুয়ারিয়ামে তোমাকে (You) দেখছে।'
+                    },
+                    {
+                        kana: 'よ', romaji: 'yo', bn: 'ইয়ো', strokes: 2,
+                        strokeGuide: '১) ডান পাশে ছোট আড়াআড়ি দাগ, ২) ওপর থেকে নিচে নেমে নিচে গোল লুপ ঘুরিয়ে ডানে বেরিয়ে যান।',
+                        mnemonic: 'একটি ইয়ো-ইয়ো (Yo-yo) খেলনা সুতোয় ঝুলছে।'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-9',
+                rowNumber: 'Row 9',
+                title: 'Row 9: ら - ろ (Ra-কলাম)',
+                subtitle: 'Ra-row-এর ৫টি হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'ら', romaji: 'ra', bn: 'রা', strokes: 2,
+                        strokeGuide: '১) ওপরে ছোট তির্যক দাগ, ২) নিচে নেমে সংখ্যা ৫-এর মতো গোল পেট ঘুরিয়ে শেষ করুন।',
+                        mnemonic: 'একটি খরগোশ (Rabbit) কান খাড়া করে বসে আছে।'
+                    },
+                    {
+                        kana: 'り', romaji: 'ri', bn: 'রি', strokes: 2,
+                        strokeGuide: '১) বাম পাশে লম্বা দাগ (নিচে সামান্য হুক), ২) ডান পাশে আরও লম্বা বাঁকা দাগ নিচে নামান।',
+                        mnemonic: 'নদীর (River) দুই পাড়ের দুটি লম্বা ঘাস বাতাসে দুলছে।'
+                    },
+                    {
+                        kana: 'る', romaji: 'ru', bn: 'রু', strokes: 1,
+                        strokeGuide: '১) এক টানে সংখ্যা ৩-এর মতো লিখে নিচের প্রান্তে একটি ছোট গোল লুপ দিন।',
+                        mnemonic: 'দেখতে সংখ্যা "3"-এর মতো, যার নিচে একটি রুবি (Ruby) পাথর আটকে আছে।'
+                    },
+                    {
+                        kana: 'れ', romaji: 're', bn: 'রে', strokes: 2,
+                        strokeGuide: '১) বামে সোজা লম্বা দাগ, ২) বাম থেকে ডানে উঠে নিচে নেমে শেষে ডান দিকে লাথি মারার মতো তুলে দিন।',
+                        mnemonic: 'দেখতে অনেকটা "ね" (Ne)-এর মতো, তবে শেষে লুপ না ঘুরে বাইরের দিকে ছিটকে গেছে।'
+                    },
+                    {
+                        kana: 'ろ', romaji: 'ro', bn: 'রো', strokes: 1,
+                        strokeGuide: '১) এক টানে সংখ্যা ৩-এর মতো লিখে নিচে কোনো লুপ ছাড়াই শেষ করুন।',
+                        mnemonic: 'দেখতে "る" (Ru)-এর মতোই, তবে নিচের রুবি পাথরটি হারিয়ে গেছে—তাই শুধু "3" বাকি আছে!'
+                    }
+                ]
+            },
+            {
+                rowId: 'row-10',
+                rowNumber: 'Row 10',
+                title: 'Row 10: わ - ん (Wa-কলাম)',
+                subtitle: 'শেষ ৩টি মৌলিক হিরাগানা অক্ষর',
+                chars: [
+                    {
+                        kana: 'わ', romaji: 'wa', bn: 'ওয়া', strokes: 2,
+                        strokeGuide: '১) বামে সোজা লম্বা দাগ, ২) বাম থেকে ডানে গিয়ে নিচে নেমে বড় গোল পেট ঘুরিয়ে বামে শেষ করুন।',
+                        mnemonic: 'একটি জাদুর কাঠির (Wand) চারপাশে গোল করে আলো ঘুরছে।'
+                    },
+                    {
+                        kana: 'を', romaji: 'wo', bn: 'ও', strokes: 3, pronunciationNote: 'を-এর রোমাজি wo। আধুনিক জাপানিতে object particle হিসেবে এটি সাধারণত “o” উচ্চারিত হয়।',
+                        strokeGuide: '১) আড়াআড়ি দাগ, ২) মাঝখান দিয়ে নেমে বাঁকা হুক দিন, ৩) ডান পাশ থেকে ঘুরে এসে নিচে "C" এর মতো শেষ করুন।',
+                        mnemonic: 'একজন মানুষ গর্তের ওপর দিয়ে লাফ দিয়ে পার হচ্ছে এবং চিৎকার করে বলছে "Whoa!" (ও!)'
+                    },
+                    {
+                        kana: 'ん', romaji: 'n', bn: 'নাসিক্য n', strokes: 1, pronunciationNote: 'ん একটি moraic nasal। পরের ধ্বনি ও শব্দের অবস্থান অনুযায়ী এর উচ্চারণ কিছুটা বদলাতে পারে; শুধু “ন” বা “ং” দিয়ে পুরোটা বোঝানো যায় না।',
+                        strokeGuide: '১) এক টানে ওপর থেকে তির্যকভাবে নিচে নেমে মাঝখান থেকে ওপরে উঠে ডান দিকে বাঁকা হয়ে শেষ করুন।',
+                        mnemonic: 'দেখতে ঠিক ইংরেজি ছোট হাতের "n" অক্ষরের মতো! এর উচ্চারণও "ন"।'
+                    }
+                ]
+            }
+        ];
+
+        // সবগুলো অক্ষরের ফ্ল্যাট তালিকা (মোডালে আগের/পরের অক্ষরে যাওয়ার জন্য)
+        const FLAT_CHARS_LIST = [];
+        HIRAGANA_STUDY_DATA.forEach((row, index) => {
+            if (!row.rowNumber) row.rowNumber = `Row ${index + 1}`;
+            row.chars.forEach(c => {
+                FLAT_CHARS_LIST.push({
+                    ...c,
+                    rowId: row.rowId,
+                    rowNumber: row.rowNumber,
+                    rowTitle: row.title
+                });
+            });
+        });
+ /**
+         * ===================================================================
+         * ১. ড্যাশবোর্ড এবং ১০টি রো কন্টেইনার রেন্ডারিং
+         * ===================================================================
+         */
+        function renderStudyPortal(filterText = '') {
+            const container = document.getElementById('study-portal-container');
+            const emptyState = document.getElementById('empty-search-state');
+            container.innerHTML = '';
+
+            const query = filterText.trim().toLowerCase();
+            let totalMatchedCards = 0;
+
+            HIRAGANA_STUDY_DATA.forEach(row => {
+                // রো-এর ভেতরের অক্ষরগুলো ফিল্টার করা
+                const matchedChars = row.chars.filter(item => {
+                    if (!query) return true;
+                    return (
+                        item.kana.includes(query) ||
+                        item.romaji.toLowerCase().includes(query) ||
+                        item.bn.includes(query) ||
+                        (ui('rowTitle')(HIRAGANA_STUDY_DATA.indexOf(row)).toLowerCase().includes(query)) || row.title.toLowerCase().includes(query) ||
+                        (row.rowNumber || '').toLowerCase().includes(query) ||
+                        row.subtitle.toLowerCase().includes(query) || ui('rowNames')[HIRAGANA_STUDY_DATA.indexOf(row)].toLowerCase().includes(query)
+                    );
+                });
+
+                if (matchedChars.length === 0) return;
+                totalMatchedCards += matchedChars.length;
+
+                // রো কন্টেইনার বক্স তৈরি
+                const rowSection = document.createElement('section');
+                rowSection.id = row.rowId;
+                rowSection.className = 'bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm scroll-mt-28 transition-all';
+
+                let cardsHtml = '';
+                matchedChars.forEach(charObj => {
+                    const globalIndex = FLAT_CHARS_LIST.findIndex(x => x.kana === charObj.kana);
+                    cardsHtml += `
+                        <button 
+                            type="button"
+                            onclick="openCharModal(${globalIndex})"
+                            class="kana-card group bg-gradient-to-b from-stone-50/70 to-white hover:from-indigo-50/60 hover:to-white border-2 border-stone-200/80 hover:border-indigo-500 rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                            <span class="text-[11px] font-bold text-slate-400 group-hover:text-indigo-500 self-end leading-none">
+                                ${charObj.strokes} ${ui('strokeCount')}
+                            </span>
+                            <span class="jp-char text-5xl sm:text-6xl font-bold text-slate-900 group-hover:text-rose-600 my-2 transition-colors select-none">
+                                ${charObj.kana}
+                            </span>
+                            <div class="flex items-center justify-center gap-2 mt-1">
+                                <span class="romaji-font text-base sm:text-lg font-extrabold text-indigo-700">${charObj.romaji}</span>
+                                <span class="text-slate-300">•</span>
+                                <span class="text-sm sm:text-base font-bold text-slate-600">${localizedSound(charObj)}</span>
+                            </div>
+                        </button>
+                    `;
+                });
+
+                rowSection.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-100 pb-3.5 mb-5 gap-1">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200/70 px-2.5 py-1 rounded-lg">
+                                ${ui('rowLabel')(HIRAGANA_STUDY_DATA.indexOf(row))}
+                            </span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">${ui('rowTitle')(HIRAGANA_STUDY_DATA.indexOf(row))}</h2>
+                        </div>
+                        <span class="text-xs sm:text-sm text-slate-500 font-medium">${ui('rowSubtitles')[HIRAGANA_STUDY_DATA.indexOf(row)]}</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+                        ${cardsHtml}
+                    </div>
+                    <div class="flex justify-end mt-4 pt-3 border-t border-stone-100">
+                        <button type="button" onclick="printRowRevisionPdf('${row.rowId}')" class="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 px-3.5 py-2 text-xs sm:text-sm font-bold text-indigo-800 transition-colors">⬇ ${ui('pdfButton')}</button>
+                    </div>
+                `;
+
+                container.appendChild(rowSection);
+            });
+
+            // খালি সার্চ স্টেট দেখানো বা লুকানো
+            if (totalMatchedCards === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        // Row-specific revision preview. It stays inside this page (no popup/new tab).
+        let revisionPreviewFrame = null;
+
+        function closeRevisionPreview() {
+            const modal = document.getElementById('revision-pdf-modal');
+            if (modal) modal.remove();
+            revisionPreviewFrame = null;
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        async function downloadRevisionPdf() {
+            if (!revisionPreviewFrame || !revisionPreviewFrame.contentDocument) return;
+            const button = document.getElementById('revision-pdf-save');
+            const originalLabel = button ? button.textContent : '';
+            let exportSheet = null, exportStyle = null, fontLink = null;
+            try {
+                if (button) { button.disabled = true; button.textContent = currentInterfaceLanguage === 'bn' ? 'PDF তৈরি হচ্ছে…' : currentInterfaceLanguage === 'ja' ? 'PDF作成中…' : 'Creating PDF…'; }
+                if (!window.html2pdf) {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                        script.onload = resolve; script.onerror = () => reject(new Error('PDF library could not load'));
+                        document.head.appendChild(script);
+                    });
+                }
+                const frameDoc = revisionPreviewFrame.contentDocument;
+                if (!frameDoc || !frameDoc.body) throw new Error('Revision sheet is not ready');
+
+                // Capture a same-document copy; html2canvas can mis-render iframe srcdoc on mobile.
+                exportSheet = document.createElement('div');
+                exportSheet.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;padding:38px;background:#fff;color:#1e293b;z-index:-1;box-sizing:border-box;';
+                exportStyle = document.createElement('style');
+                exportStyle.textContent = frameDoc.querySelector('style')?.textContent || '';
+                document.head.appendChild(exportStyle);
+                fontLink = document.createElement('link');
+                fontLink.rel = 'stylesheet';
+                fontLink.href = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap';
+                document.head.appendChild(fontLink);
+                exportSheet.innerHTML = frameDoc.body.innerHTML;
+                document.body.appendChild(exportSheet);
+                if (document.fonts?.ready) await document.fonts.ready;
+                if (document.fonts?.load) await Promise.all([document.fonts.load('16px "Hind Siliguri"'), document.fonts.load('48px "Noto Sans JP"')]);
+
+                const heading = frameDoc.querySelector('h1');
+                const filename = ((heading ? heading.textContent : 'Hiragana-Revision-Sheet').replace(/[^a-z0-9 _-]/gi, '').trim().replace(/\s+/g, '-') || 'Hiragana-Revision-Sheet') + '.pdf';
+                await window.html2pdf().set({
+                    margin: [10, 10, 10, 10], filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false, windowWidth: 794 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                }).from(exportSheet).save();
+            } catch (error) {
+                console.error('Revision PDF download failed:', error);
+                alert(currentInterfaceLanguage === 'bn' ? 'PDF ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ চালু রেখে আবার চেষ্টা করো।' : currentInterfaceLanguage === 'ja' ? 'PDFをダウンロードできませんでした。インターネット接続を確認して再試行してください。' : 'PDF download failed. Check your internet connection and try again.');
+            } finally {
+                exportSheet?.remove(); exportStyle?.remove(); fontLink?.remove();
+                if (button) { button.disabled = false; button.textContent = originalLabel; }
+            }
+        }
+
+        function printRowRevisionPdf(rowId) {
+            const rowIndex = HIRAGANA_STUDY_DATA.findIndex(r => r.rowId === rowId);
+            const row = HIRAGANA_STUDY_DATA[rowIndex];
+            if (!row) return;
+
+            // Close an older preview before opening another one.
+            closeRevisionPreview();
+
+            const title = ui('pdfTitle') + ' — ' + ui('rowTitle')(rowIndex);
+            const cards = row.chars.map(ch => `
+                <article class="kana-card">
+                    <div class="kana">${ch.kana}</div>
+                    <div class="romaji">${ch.romaji}</div>
+                    <div class="pronunciation">${localizedSound(ch)}</div>
+                    <div class="strokes">${ch.strokes} ${ui('strokeCount')}</div>
+                </article>`).join('');
+            const writingBoxes = row.chars.map(() => '<div class="box"></div>').join('');
+
+            const previewHtml = `<!doctype html><html lang="${currentInterfaceLanguage}"><head>
+                <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+                <title>${title}</title>
+                <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+                <style>
+                    *{box-sizing:border-box}
+                    body{font-family:'Hind Siliguri',Arial,sans-serif;color:#1e293b;margin:0;padding:24px;background:#fff}
+                    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #e2e8f0;padding-bottom:14px;margin-bottom:20px}
+                    h1{font-size:22px;line-height:1.35;margin:0}.brand{font-size:12px;color:#64748b;white-space:nowrap}
+                    .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+                    .kana-card{border:1px solid #cbd5e1;border-radius:14px;padding:14px 8px;text-align:center;min-height:145px;break-inside:avoid}
+                    .kana{font-family:'Noto Sans JP',sans-serif;font-size:48px;font-weight:700}
+                    .romaji{font-size:18px;font-weight:700;color:#4338ca}.pronunciation{font-size:16px;color:#be123c}
+                    .strokes{font-size:11px;color:#64748b;margin-top:5px}
+                    .practice{margin-top:28px;border-top:1px solid #cbd5e1;padding-top:15px;break-inside:avoid}
+                    .practice h2{font-size:16px}.writing{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+                    .box{height:86px;border:1px dashed #94a3b8;border-radius:10px;background:linear-gradient(90deg,transparent 49.5%,#e2e8f0 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#e2e8f0 50%,transparent 50.5%)}
+                    .note{margin-top:18px;font-size:11px;color:#64748b}
+                    @media(max-width:600px){body{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.writing{grid-template-columns:repeat(2,1fr)}}
+                    @page{size:A4;margin:12mm}
+                    @media print{body{padding:0}.kana-card,.practice{break-inside:avoid}}
+                </style>
+</head><body>
+                <div class="top"><h1>${title}</h1><div class="brand">World Language Server</div></div>
+                <div class="grid">${cards}</div>
+                <section class="practice"><h2>${ui('pdfPractice')}</h2><div class="writing">${writingBoxes}</div></section>
+                <p class="note">${ui('pdfNote')}</p><p class="note">World Language Server · Hiragana Learning</p>
+                </body></html>`;
+
+            const modal = document.createElement('div');
+            modal.id = 'revision-pdf-modal';
+            modal.className = 'fixed inset-0 z-[100] bg-slate-950/70 flex items-center justify-center p-2 sm:p-5';
+            modal.innerHTML = `
+                <section role="dialog" aria-modal="true" aria-labelledby="revision-pdf-heading" class="bg-white w-full max-w-5xl h-[94vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+                    <header class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 border-b border-slate-200 bg-white">
+                        <div class="min-w-0"><h2 id="revision-pdf-heading" class="font-bold text-slate-800 text-sm sm:text-base">${currentInterfaceLanguage === 'bn' ? 'রিভিশন শিট প্রিভিউ' : currentInterfaceLanguage === 'ja' ? '復習シートのプレビュー' : 'Revision sheet preview'}</h2><p class="text-xs text-slate-500">${currentInterfaceLanguage === 'bn' ? 'বাটনে চাপলে PDF ফোনের Downloads ফোল্ডারে সেভ হবে।' : currentInterfaceLanguage === 'ja' ? 'ボタンを押すとPDFが端末に保存されます。' : 'Tap the button to download the PDF to your device.'}</p></div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="revision-pdf-save" disabled class="rounded-xl bg-indigo-600 disabled:bg-indigo-300 text-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold">${currentInterfaceLanguage === 'bn' ? '⬇ PDF ডাউনলোড' : currentInterfaceLanguage === 'ja' ? '⬇ PDFをダウンロード' : '⬇ Download PDF'}</button>
+                            <button type="button" id="revision-pdf-close" class="rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold">${currentInterfaceLanguage === 'bn' ? '← ফিরে যান' : currentInterfaceLanguage === 'ja' ? '← 戻る' : '← Back'}</button>
+                        </div>
+                    </header>
+                    <iframe title="Hiragana revision sheet preview" class="w-full flex-1 border-0 bg-white"></iframe>
+                </section>`;
+
+            document.body.appendChild(modal);
+            document.body.classList.add('overflow-hidden');
+            revisionPreviewFrame = modal.querySelector('iframe');
+            revisionPreviewFrame.srcdoc = previewHtml;
+            const saveButton = modal.querySelector('#revision-pdf-save');
+            revisionPreviewFrame.addEventListener('load', () => { saveButton.disabled = false; });
+            saveButton.addEventListener('click', downloadRevisionPdf);
+            modal.querySelector('#revision-pdf-close').addEventListener('click', closeRevisionPreview);
+            modal.addEventListener('click', event => { if (event.target === modal) closeRevisionPreview(); });
+            const escapeHandler = event => {
+                if (event.key === 'Escape') {
+                    closeRevisionPreview();
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            };
+            document.addEventListener('keydown', escapeHandler);
+        }
+
+        // কুইক রো পিল বাটন তৈরি
+        function renderQuickRowPills() {
+            const pillContainer = document.getElementById('quick-row-pills');
+            pillContainer.innerHTML = '';
+
+            HIRAGANA_STUDY_DATA.forEach(row => {
+                const firstChar = row.chars[0].kana;
+                const lastChar = row.chars[row.chars.length - 1].kana;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => jumpToRow(row.rowId);
+                btn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5';
+                btn.innerHTML = `<span>${ui('rowLabel')(HIRAGANA_STUDY_DATA.indexOf(row))}</span> <span class="jp-char opacity-80">(${firstChar}-${lastChar})</span>`;
+                pillContainer.appendChild(btn);
+            });
+        }
+
+        // সার্চ ও জাম্প ফাংশনসমূহ
+        function filterCharacters() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            document.getElementById('row-jump-select').value = '';
+            if (input.value.trim().length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderStudyPortal(input.value);
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            document.getElementById('row-jump-select').value = '';
+            renderStudyPortal('');
+        }
+
+        function jumpToRow(rowId) {
+            const select = document.getElementById('row-jump-select');
+            if (!rowId) {
+                clearSearch();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            const input = document.getElementById('search-input');
+            if (input.value.trim() !== '') clearSearch();
+            select.value = rowId;
+            requestAnimationFrame(() => {
+                const targetEl = document.getElementById(rowId);
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+
+        /**
+         * ===================================================================
+         * ২. ইন্টারঅ্যাক্টিভ ক্যারেক্টার মোডাল ও Web Speech API (অডিও)
+         * ===================================================================
+         */
+        let activeCharIndex = 0;
+
+        function openCharModal(index) {
+            activeCharIndex = index;
+            const item = FLAT_CHARS_LIST[index];
+            if (!item) return;
+
+            document.getElementById('modal-row-badge').textContent = ui('rowLabel')(HIRAGANA_STUDY_DATA.findIndex(r => r.rowId === item.rowId));
+            document.getElementById('modal-title').textContent = ui('modalCharacter')(item.kana, item.romaji);
+            document.getElementById('modal-stroke-count').textContent = ui('strokeCountLabel')(item.strokes);
+            document.getElementById('modal-kana-char').textContent = item.kana;
+            document.getElementById('modal-romaji').textContent = item.romaji;
+            document.getElementById('modal-bengali').textContent = localizedSound(item);
+            document.getElementById('modal-bengali').title = ui('banglaSound');
+            document.getElementById('content-language-note').classList.toggle('hidden', currentInterfaceLanguage === 'bn');
+            const pronunciationNote = document.getElementById('modal-pronunciation-note');
+            pronunciationNote.textContent = item.pronunciationNote || '';
+            pronunciationNote.classList.toggle('hidden', !item.pronunciationNote);
+            document.getElementById('modal-stroke-guide').textContent = localizedStudyGuide(item);
+            document.getElementById('modal-mnemonic').textContent = localizedMnemonic(item);
+            document.getElementById('audio-status-msg').classList.add('hidden');
+
+            // আগের/পরের বাটন স্ট্যাটাস আপডেট
+            document.getElementById('prev-char-btn').disabled = (index === 0);
+            document.getElementById('prev-char-btn').classList.toggle('opacity-40', index === 0);
+            document.getElementById('next-char-btn').disabled = (index === FLAT_CHARS_LIST.length - 1);
+            document.getElementById('next-char-btn').classList.toggle('opacity-40', index === FLAT_CHARS_LIST.length - 1);
+
+            const modal = document.getElementById('char-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // নতুন অক্ষরে গেলে আগের অঙ্কন মুছে নতুন গাইড দেখানো
+            completedStrokes = [];
+            currentStroke = [];
+            isDrawing = false;
+            setTimeout(() => {
+                setupTracingCanvas();
+            }, 30);
+        }
+
+        function closeCharModal() {
+            document.getElementById('char-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function handleModalBackdropClick(e) {
+            if (e.target.id === 'char-modal') {
+                closeCharModal();
+            }
+        }
+
+        function navigateModalChar(step) {
+            const newIdx = activeCharIndex + step;
+            if (newIdx >= 0 && newIdx < FLAT_CHARS_LIST.length) {
+                openCharModal(newIdx);
+            }
+        }
+
+        function replayStrokeAnimation() {
+            const charEl = document.getElementById('modal-kana-char');
+            charEl.classList.remove('animate-stroke-preview');
+            void charEl.offsetWidth;
+            charEl.classList.add('animate-stroke-preview');
+        }
+
+        // Web Speech API: ভয়েস তালিকা asynchronous হতে পারে, তাই voiceschanged-ও শোনা হয়
+        let availableVoices = [];
+        function refreshSpeechVoices() {
+            if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices() || [];
+        }
+
+        function speakKana(rate = 1.0) {
+            const item = FLAT_CHARS_LIST[activeCharIndex];
+            const statusEl = document.getElementById('audio-status-msg');
+            if (!item) return;
+            if (!('speechSynthesis' in window)) {
+                statusEl.textContent = ui('audioUnsupported');
+                statusEl.classList.remove('hidden');
+                return;
+            }
+            refreshSpeechVoices();
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(item.kana);
+            utterance.lang = 'ja-JP';
+            utterance.rate = rate;
+            utterance.pitch = 1.0;
+            const jpVoice = availableVoices.find(v => /^ja([_-]|$)/i.test(v.lang || ''));
+            if (jpVoice) utterance.voice = jpVoice;
+            statusEl.textContent = jpVoice ? ui('audioStarting') : ui('audioDefault');
+            statusEl.classList.remove('hidden');
+            utterance.onstart = () => { statusEl.textContent = ui('audioPlaying'); };
+            utterance.onend = () => { statusEl.classList.add('hidden'); };
+            utterance.onerror = () => {
+                statusEl.textContent = currentInterfaceLanguage === 'bn' ? `অডিও চালানো যায়নি। অক্ষরটি: ${item.romaji}। ডিভাইসের Text-to-Speech সেটিংসে Japanese voice আছে কি না দেখুন।` : currentInterfaceLanguage === 'ja' ? `音声を再生できませんでした。${item.romaji}。端末の音声設定で日本語音声を確認してください。` : `Audio could not be played. Character: ${item.romaji}. Check whether a Japanese voice is installed in your device Text-to-Speech settings.`;
+                statusEl.classList.remove('hidden');
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toBengaliNumber(num) {
+            const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return num.toString().replace(/\d/g, d => digits[d]);
+        }
+
+/**
+         * ===================================================================
+         * ৩. HTML5 Canvas ড্রয়িং ও ট্রেসিং প্যাড লজিক (Mouse + Touch Support)
+         * ===================================================================
+         */
+        let canvas = null;
+        let ctx = null;
+        let isDrawing = false;
+        let completedStrokes = [];
+        let currentStroke = [];
+
+        function setupTracingCanvas() {
+            canvas = document.getElementById('tracing-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawGuideCharacter(rect.width, rect.height);
+            redrawCompletedStrokes(rect.width, rect.height);
+        }
+
+        function drawGuideCharacter(width, height) {
+            if (!ctx) return;
+            const item = FLAT_CHARS_LIST[activeCharIndex];
+            ctx.clearRect(0, 0, width, height);
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(width / 2, 0); ctx.lineTo(width / 2, height);
+            ctx.moveTo(0, height / 2); ctx.lineTo(width, height / 2);
+            ctx.stroke();
+            ctx.restore();
+            ctx.save();
+            ctx.fillStyle = document.documentElement.classList.contains('dark') ? 'rgba(165,180,252,0.22)' : 'rgba(99,102,241,0.16)';
+            ctx.font = `700 ${Math.floor(width * 0.68)}px "Noto Sans JP", sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(item.kana, width / 2, height / 2 + 6);
+            ctx.restore();
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#be123c';
+            ctx.lineWidth = Math.max(8, Math.floor(width * 0.042));
+        }
+
+        function redrawCompletedStrokes(width, height) {
+            if (!ctx) return;
+            ctx.save();
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#be123c'; ctx.lineWidth = Math.max(8, Math.floor(width * 0.042));
+            completedStrokes.forEach(stroke => {
+                if (!stroke.length) return;
+                ctx.beginPath();
+                ctx.moveTo(stroke[0].x * width, stroke[0].y * height);
+                stroke.slice(1).forEach(pt => ctx.lineTo(pt.x * width, pt.y * height));
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        function clearTracingCanvas() {
+            completedStrokes = [];
+            currentStroke = [];
+            isDrawing = false;
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            drawGuideCharacter(rect.width, rect.height);
+        }
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top,
+                     nx: (e.clientX - rect.left) / rect.width, ny: (e.clientY - rect.top) / rect.height };
+        }
+
+        function startDraw(e) {
+            if (!ctx || e.button > 0) return;
+            e.preventDefault();
+            isDrawing = true;
+            if (canvas.setPointerCapture && e.pointerId !== undefined) canvas.setPointerCapture(e.pointerId);
+            const pos = getPointerPos(e);
+            currentStroke = [{x: pos.nx, y: pos.ny}];
+            ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+        }
+
+        function drawMove(e) {
+            if (!isDrawing || !ctx) return;
+            e.preventDefault();
+            const pos = getPointerPos(e);
+            currentStroke.push({x: pos.nx, y: pos.ny});
+            ctx.lineTo(pos.x, pos.y); ctx.stroke();
+        }
+
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (currentStroke.length) completedStrokes.push(currentStroke);
+            currentStroke = [];
+            if (ctx) ctx.closePath();
+        }
+
+        function initCanvasEvents() {
+            const c = document.getElementById('tracing-canvas');
+            c.addEventListener('pointerdown', startDraw);
+            c.addEventListener('pointermove', drawMove);
+            c.addEventListener('pointerup', endDraw);
+            c.addEventListener('pointercancel', endDraw);
+            c.addEventListener('lostpointercapture', endDraw);
+        }
+
+        // কী-বোর্ড শর্টকাট (Escape চেপে মোডাল বন্ধ করা, তীর চিহ্ন দিয়ে অক্ষর বদলানো)
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('char-modal');
+            if (modal.classList.contains('hidden')) return;
+            const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+            if (['input', 'textarea', 'select', 'button'].includes(tag)) {
+                if (e.key === 'Escape' && tag !== 'input' && tag !== 'textarea') closeCharModal();
+                return;
+            }
+            if (e.key === 'Escape') closeCharModal();
+            if (e.key === 'ArrowLeft') navigateModalChar(-1);
+            if (e.key === 'ArrowRight') navigateModalChar(1);
+        });
+
+        // উইন্ডো রিসাইজ হলে ক্যানভাস ঠিক রাখা
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('char-modal').classList.contains('hidden')) {
+                setupTracingCanvas();
+            }
+        });
+
+        // Light/Dark theme: পছন্দটি একই ব্রাউজারে সংরক্ষিত থাকবে
+        function applyTheme(theme) {
+            const dark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', dark);
+            const btn = document.getElementById('theme-toggle');
+            if (btn) {
+                btn.textContent = dark ? ui('themeLight') : ui('themeDark');
+                btn.setAttribute('aria-pressed', String(dark));
+            }
+            if (canvas && !document.getElementById('char-modal').classList.contains('hidden')) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                drawGuideCharacter(rect.width, rect.height);
+                redrawCompletedStrokes(rect.width, rect.height);
+            }
+        }
+        function toggleTheme() {
+            const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            try { localStorage.setItem('hiragana-theme', next); } catch (e) {}
+            applyTheme(next);
+        }
+
+
+        window.addEventListener('storage', event => {
+            if (event.key === 'ls-interface-language' && UI_TEXT[event.newValue] && event.newValue !== currentInterfaceLanguage) changeInterfaceLanguage(event.newValue);
+            if (event.key === 'hiragana-theme' && ['light','dark'].includes(event.newValue)) applyTheme(event.newValue);
+        });
+
+        // পেজ লোড হলে সব কিছু চালু হবে
+        window.onload = () => {
+            let savedLanguage = 'en';
+            try { savedLanguage = localStorage.getItem('ls-interface-language') || 'en'; } catch(e) {}
+            if (!UI_TEXT[savedLanguage]) savedLanguage = 'en';
+            currentInterfaceLanguage = savedLanguage;
+            document.getElementById('interface-language').value = savedLanguage;
+            document.documentElement.lang = savedLanguage;
+            changeInterfaceLanguage(savedLanguage);
+            renderQuickRowPills();
+            renderStudyPortal();
+            initCanvasEvents();
+            let savedTheme = null;
+            try { savedTheme = localStorage.getItem('hiragana-theme'); } catch (e) {}
+            if (!savedTheme) savedTheme = 'light';
+            applyTheme(savedTheme);
+            if ('speechSynthesis' in window) {
+                refreshSpeechVoices();
+                window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
+            }
+        };
+    </script>
+</body>
+</html>

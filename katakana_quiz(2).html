@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Katakana Quiz Portal — World Language Server</title>
+<!-- Tailwind CSS লোড করা হচ্ছে -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: বাংলা, ইংরেজি ও জাপানি ফন্ট -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@500;700;900&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .jp-char {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .romaji-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        /* কার্ড হোভার এবং অ্যানিমেশন */
+        .quiz-card {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .quiz-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Shared World Language Server theme: same storage key as Hiragana Learn page. */
+        html.dark body { background-color:#101a2a !important; background-image:radial-gradient(#26364d 1px, transparent 1px) !important; color:#e5edf7 !important; }
+        html.dark .bg-white, html.dark .bg-white\/90 { background-color:#172235 !important; }
+        html.dark .bg-slate-50, html.dark .bg-slate-100 { background-color:#202d40 !important; }
+        html.dark .bg-indigo-50, html.dark .bg-indigo-50\/40, html.dark .bg-indigo-50\/60 { background-color:#25334f !important; }
+        html.dark .bg-rose-50, html.dark .bg-rose-50\/70, html.dark .bg-rose-100, html.dark .bg-rose-100\/80 { background-color:#542d43 !important; }
+        html.dark .bg-emerald-50, html.dark .bg-emerald-100 { background-color:#21483f !important; }
+        html.dark .bg-amber-100 { background-color:#514126 !important; }
+        html.dark .bg-indigo-100 { background-color:#2b3d60 !important; }
+        html.dark .bg-slate-50\/70 { background-color:#202d40 !important; }
+        html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color:#ffd0df !important; }
+        html.dark .text-emerald-800, html.dark .text-emerald-700 { color:#b8f0df !important; }
+        html.dark .text-amber-800 { color:#ffe2a6 !important; }
+        html.dark .border-amber-200 { border-color:#80663b !important; }
+        html.dark .border-rose-100, html.dark .border-rose-200 { border-color:#8b5069 !important; }
+        html.dark .border-emerald-200 { border-color:#3d796b !important; }
+        html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-slate-700 { color:#e5edf7 !important; }
+        html.dark .text-slate-600, html.dark .text-slate-500 { color:#bac7d8 !important; }
+        html.dark .text-slate-700, html.dark .text-slate-800, html.dark .text-slate-900 { color:#e5edf7 !important; }
+        html.dark .bg-rose-100\/80 { background-color:#542d43 !important; }
+        html.dark #custom-row-checkboxes label { background-color:#202d40 !important; border-color:#46566d !important; color:#e5edf7 !important; }
+        html.dark #custom-modal > div { background-color:#172235 !important; border-color:#3b4b61 !important; }
+        html.dark #custom-modal .bg-slate-50 { background-color:#202d40 !important; }
+        html.dark #quiz-view .bg-white { background-color:#172235 !important; }
+        html.dark .text-slate-400 { color:#9aabc0 !important; }
+        html.dark .text-indigo-700, html.dark .text-indigo-600 { color:#b9c9ff !important; }
+        html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color:#ffb8ce !important; }
+        html.dark .text-emerald-800, html.dark .text-emerald-700 { color:#a8e5d3 !important; }
+        html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-200\/90 { border-color:#3b4b61 !important; }
+        html.dark .border-indigo-100, html.dark .border-indigo-200 { border-color:#465a80 !important; }
+        html.dark .border-rose-100, html.dark .border-rose-200 { border-color:#79445a !important; }
+        html.dark .border-emerald-200 { border-color:#35665b !important; }
+        html.dark input, html.dark select { color:#e5edf7 !important; background-color:#202d40 !important; border-color:#46566d !important; }
+        html.dark input::placeholder { color:#9aabc0 !important; }
+        html.dark .hover\:bg-slate-200:hover { background-color:#33445c !important; }
+        html.dark .hover\:bg-slate-800:hover { background-color:#26364d !important; }
+        html.dark .hover\:bg-indigo-700:hover { background-color:#384b78 !important; }
+        html.dark footer { background-color:rgba(23,34,53,.85) !important; border-color:#3b4b61 !important; }
+        html.dark .bg-gradient-to-br.from-white { --tw-gradient-from:#172235 var(--tw-gradient-from-position) !important; }
+        html.dark .to-rose-50\/40 { --tw-gradient-to:#202d40 var(--tw-gradient-to-position) !important; }
+        html.dark .bg-gradient-to-b.from-slate-50 { --tw-gradient-from:#202d40 var(--tw-gradient-from-position) !important; --tw-gradient-to:#25334f var(--tw-gradient-to-position) !important; }
+        html.dark header h1 { background-image:linear-gradient(to right,#f1f5f9,#c7d2fe,#fda4af) !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 selection:text-white selection:bg-rose-500">
+<!-- =====================================================================
+         ১. মেইন হেডার (Katakana Quiz Portal)
+    ====================================================================== -->
+<header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+<div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+<label class="text-xs sm:text-sm font-bold text-slate-600" data-i18n="interfaceLanguage" for="quiz-language-select" id="interface-language-label">Interface language</label>
+<select aria-label="Website language" class="max-w-[145px] px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-700" id="quiz-language-select">
+<option value="en">English</option><option value="bn">বাংলা</option><option value="ja">日本語</option>
+</select>
+<button aria-label="Change theme" aria-pressed="false" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700" id="quiz-theme-toggle" type="button">🌙 Dark</button></div>
+<div class="flex flex-col items-center justify-center text-center">
+<div class="inline-flex items-center gap-2.5 sm:gap-3">
+<!-- জাপানি হিনোমারু ও হিরাগানা ব্যাজ -->
+<span class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 text-white jp-char font-black text-xl sm:text-2xl flex items-center justify-center shadow-md shadow-rose-200">ア</span>
+<h1 class="brand-font text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-rose-700 bg-clip-text text-transparent" id="brand-title">
+                    Katakana Quiz Portal
+                </h1>
+</div>
+<p class="text-slate-500 text-xs sm:text-sm font-medium mt-1" id="brand-subtitle">Katakana Practice · Interactive Quiz Portal</p>
+<a class="inline-flex items-center justify-center mt-3 px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs sm:text-sm font-bold shadow-sm transition-colors" href="katakana_learn (2).html" id="back-to-katakana-learn">← Katakana Learn</a>
+</div>
+</div>
+</header>
+<!-- =====================================================================
+         ২. ড্যাশবোর্ড ভিউ (সব কুইজের স্লট তালিকা)
+    ====================================================================== -->
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-pop" id="dashboard-view">
+<!-- সেকশন ১: প্রতিটি সারির আলাদা কুইজ -->
+<section class="mb-12">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-3 mb-6 gap-2">
+<div>
+<span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-100" id="section-step-one">ধাপ ১ • সারি ভিত্তিক</span>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2" id="section-one-title">সারি ভিত্তিক কাতাকানা কুইজ (Row-by-Row)</h2>
+</div>
+<p class="text-sm text-slate-500" id="section-one-help">যেকোনো একটি সারিতে ক্লিক করে পরীক্ষা শুরু করুন</p>
+</div>
+<!-- সারি কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5" id="column-quizzes-grid">
+<!-- ডাইনামিক কার্ড এখানে বসবে -->
+</div>
+</section>
+<!-- সেকশন ২: বড় কুইজ ও রিভিশন (২০টি করে ও সম্পূর্ণ ৪৬টি) -->
+<section class="mb-12">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-3 mb-6 gap-2">
+<div>
+<span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100" id="section-step-two">ধাপ ২ • মেগা টেস্ট</span>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2" id="section-two-title">মেগা কুইজ ও রিভিশন (Mega Quizzes)</h2>
+</div>
+<p class="text-sm text-slate-500" id="section-two-help">একাধিক সারির অক্ষর একসাথে মিলিয়ে নিজেকে যাচাই করুন</p>
+</div>
+<!-- মাইলস্টোন কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="milestone-quizzes-grid">
+<!-- ডাইনামিক কার্ড এখানে বসবে -->
+</div>
+</section>
+<!-- সেকশন ৩: কাস্টম স্লট (ভবিষ্যতে নতুন কুইজ যোগ করার জায়গা) -->
+<section class="mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-3 mb-6 gap-2">
+<div>
+<span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100" id="section-step-three">ধাপ ৩ • কাস্টম ও নতুন পাঠ</span>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2" id="section-three-title">কাস্টম কুইজ স্লট (Custom Slots)</h2>
+</div>
+<p class="text-sm text-slate-500" id="section-three-help">নিজের পছন্দমতো কাতাকানা অক্ষরের কুইজ তৈরি করুন</p>
+</div>
+<!-- কাস্টম স্লট গ্রিড -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="custom-quizzes-grid">
+<!-- কোডে যোগ করা কাস্টম স্লট এবং '+ Add Custom Slot' বাটন এখানে থাকবে -->
+</div>
+<p aria-live="polite" class="hidden mt-3 text-xs font-semibold text-rose-600" id="storage-status" role="status"></p></section>
+</main>
+<!-- =====================================================================
+         ৩. ইন্টারঅ্যাক্টিভ কুইজ ইঞ্জিন ভিউ (পরীক্ষা চলাকালীন স্ক্রিন)
+    ====================================================================== -->
+<section class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center" id="quiz-view">
+<!-- টপ নেভিগেশন বার -->
+<div class="flex items-center justify-between mb-4">
+<button class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-rose-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm transition-colors" id="quiz-back-dashboard-btn" type="button">
+<span>←</span> সব কুইজে ফিরে যান
+            </button>
+<span class="text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl" id="active-quiz-badge">
+                কুইজের নাম
+            </span>
+</div>
+<!-- কুইজ কার্ড বক্স -->
+<div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden animate-pop">
+<!-- ১. প্রশ্ন চলার স্ক্রিন -->
+<div class="p-5 sm:p-8" id="quiz-active-area">
+<!-- প্রোগ্রেস ও স্কোর -->
+<div class="flex justify-between items-center text-sm font-bold text-slate-600 mb-2">
+<span aria-live="polite" class="bg-slate-100 px-3 py-1 rounded-lg" id="progress-text">প্রশ্ন: ১ / ৫</span>
+<span aria-live="polite" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg" id="score-text">স্কোর: ০</span>
+</div>
+<!-- প্রোগ্রেস বার -->
+<div aria-label="Quiz progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5" role="progressbar">
+<div class="bg-gradient-to-r from-indigo-600 to-rose-600 h-full transition-all duration-300 rounded-full" id="progress-bar" style="width: 0%;"></div>
+</div>
+<!-- মোড সুইচার (MCQ vs Typing) -->
+<div class="flex justify-center mb-6">
+<div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+<button class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm" id="mode-mc-btn" type="button">
+                            অপশন বাছাই (MCQ)
+                        </button>
+<button class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900" id="mode-type-btn" type="button">
+                            টাইপ করে উত্তর
+                        </button>
+</div>
+</div>
+<!-- হিরাগানা অক্ষর ডিসপ্লে -->
+<div class="flex flex-col items-center justify-center my-3">
+<p class="text-slate-500 text-xs sm:text-sm font-medium mb-2.5" id="question-prompt">এই কাতাকানা অক্ষরটির সঠিক উচ্চারণ (Romaji) কী?</p>
+<div class="w-36 h-36 sm:w-44 sm:h-44 bg-gradient-to-b from-slate-50 to-indigo-50/60 border-2 border-indigo-100 rounded-3xl flex items-center justify-center shadow-inner" id="char-card">
+<span class="jp-char text-7xl sm:text-8xl font-bold text-slate-900 select-none" id="katakana-display">ア</span>
+</div>
+</div>
+<!-- ফিডব্যাক মেসেজ -->
+<div class="min-h-[3.25rem] flex items-center justify-center my-3 text-center">
+<p aria-atomic="true" aria-live="polite" class="hidden text-sm sm:text-base font-bold px-4 py-2 rounded-xl" id="feedback-text" role="status"></p>
+</div>
+<!-- ইনপুট মোড ১: ৪টি অপশন (MCQ) -->
+<div class="grid grid-cols-2 gap-3 sm:gap-4 mt-2" id="mc-options-grid">
+<!-- বাটনগুলো জাভাস্ক্রিপ্ট দিয়ে তৈরি হবে -->
+</div>
+<!-- ইনপুট মোড ২: টাইপিং ফর্ম -->
+<form class="hidden mt-2" id="typing-form">
+<div class="flex flex-col sm:flex-row gap-2.5">
+<input autocapitalize="none" autocomplete="off" class="romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-500 transition-colors" id="romaji-input" placeholder="উচ্চারণ লিখুন (যেমন: ka, shi, tsu)" spellcheck="false" type="text"/>
+<button class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-6 py-3.5 rounded-2xl transition-all shadow-md" id="typing-submit-btn" type="submit">
+                            জমা দিন
+                        </button>
+</div>
+</form>
+<!-- পরবর্তী প্রশ্ন বাটন -->
+<div class="mt-6">
+<button class="hidden w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all text-base" id="next-question-btn" type="button">
+                        পরবর্তী অক্ষর →
+                    </button>
+</div>
+</div>
+<!-- ২. ফলাফল স্ক্রিন -->
+<div class="hidden p-6 sm:p-8 text-center animate-pop" id="quiz-result-area">
+<div class="w-16 h-16 sm:w-20 sm:h-20 bg-rose-50 text-rose-600 border border-rose-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl sm:text-4xl shadow-sm">
+                    🎯
+                </div>
+<h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="result-heading">পরীক্ষা সম্পন্ন হয়েছে!</h2>
+<p class="text-slate-600 mt-1 text-sm sm:text-base" id="result-remark">চমৎকার অনুশীলন!</p>
+<!-- স্কোর কার্ড -->
+<div class="grid grid-cols-2 gap-4 my-6">
+<div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+<p class="text-xs sm:text-sm text-slate-500 font-medium" id="result-score-label">প্রাপ্ত স্কোর</p>
+<p class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1" id="final-score-text">৫ / ৫</p>
+</div>
+<div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+<p class="text-xs sm:text-sm text-slate-500 font-medium" id="result-accuracy-label">সঠিকতার হার</p>
+<p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1" id="final-accuracy-text">১০০%</p>
+</div>
+</div>
+<!-- ভুল হওয়া অক্ষরগুলোর রিভিউ -->
+<div class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 sm:p-5 mb-6" id="missed-chars-box">
+<h3 class="font-bold text-rose-800 text-sm sm:text-base mb-3" id="missed-heading">
+                        ⚠️ যে অক্ষরগুলো ভুল হয়েছে (আবার দেখে নিন):
+                    </h3>
+<div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5" id="missed-chars-list">
+<!-- ভুল অক্ষরগুলো এখানে দেখানো হবে -->
+</div>
+</div>
+<!-- ১০০% সঠিক হলে অভিনন্দন বার্তা -->
+<div class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-4 mb-6 text-sm sm:text-base font-semibold" id="perfect-score-box">
+                    🌟 অসাধারণ! এই কুইজের সবকটি অক্ষরের সঠিক উত্তর দিয়েছেন!
+                </div>
+<!-- অ্যাকশন বাটনসমূহ -->
+<div class="flex flex-col sm:flex-row gap-3">
+<button class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-2xl shadow-md shadow-indigo-200 transition-all" id="retry-quiz-btn" type="button">
+                        🔄 আবার পরীক্ষা দিন
+                    </button>
+<button class="flex-1 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold py-3.5 px-5 rounded-2xl transition-all" id="result-back-btn" type="button">
+                        🏠 সব কুইজে ফিরে যান
+                    </button>
+</div>
+</div>
+</div>
+</section>
+<!-- =====================================================================
+         ৪. কাস্টম কুইজ স্লট তৈরি করার মোডাল (ব্রাউজার থেকে দ্রুত যোগ করার জন্য)
+    ====================================================================== -->
+<div aria-labelledby="custom-modal-title" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" id="custom-modal" role="dialog">
+<div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-xl font-bold text-slate-900" id="custom-modal-title">নতুন কাস্টম কুইজ স্লট</h3>
+<button aria-label="Close dialog" class="text-slate-400 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg text-2xl leading-none" id="custom-close-btn" type="button">×</button>
+</div>
+<p class="text-xs sm:text-sm text-slate-500 mb-4" data-i18n="customModalDescription" id="custom-modal-help">পছন্দমতো কাতাকানা সারি বাছাই করে কাস্টম কুইজ তৈরি করুন। এটি এই ব্রাউজারে সংরক্ষিত থাকবে।</p>
+<form class="space-y-4" id="custom-slot-form">
+<div>
+<label class="block text-sm font-bold text-slate-700 mb-1" for="custom-slot-title" id="custom-title-label">কুইজের শিরোনাম</label>
+<input class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 text-sm" id="custom-slot-title" maxlength="50" placeholder="যেমন: シ ও ツ অনুশীলন" required="" type="text"/>
+</div>
+<div>
+<label class="block text-sm font-bold text-slate-700 mb-1" id="custom-rows-label">সারি বাছাই করুন (একাধিক বাছাই করা যাবে)</label>
+<div class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm" id="custom-row-checkboxes">
+<!-- চেকবক্সগুলো জাভাস্ক্রিপ্ট দিয়ে লোড হবে -->
+</div>
+</div>
+<p aria-live="assertive" class="hidden text-sm font-semibold text-rose-600" id="custom-modal-error" role="alert"></p>
+<div class="flex gap-2.5 pt-2">
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm" id="custom-cancel-btn" type="button">বাতিল</button>
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md" id="custom-save-btn" type="submit">স্লট তৈরি করুন</button>
+</div>
+</form>
+</div>
+</div>
+<!-- ফুটার -->
+<!-- =====================================================================
+         ৫. জাভাস্ক্রিপ্ট ডেটা ও কুইজ ইঞ্জিন
+    ====================================================================== -->
+<footer class="mt-auto py-6 text-center text-xs sm:text-sm text-slate-400 border-t border-slate-200/60 bg-white/50"><p class="font-semibold text-slate-600" id="footer-brand">© Copyright World Language Server 2026</p><p id="footer-tagline">সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন</p></footer><script>
+        const QUIZ_TEXT = {
+          en: { addSlot:'＋ Create a custom quiz slot', addSlotHint:'Choose one or more rows', storageRead:'Some saved custom slots were invalid and have been skipped.', storageWrite:'Could not save this custom slot. Check browser storage space and permissions.', confirmDelete:'Delete this custom quiz slot?', titleRequired:'Enter a quiz title (1–50 characters).', rowsRequired:'Select at least one row.', correct:'Correct answer!', wrong:'Not quite. Correct romaji: ', next:'Next character →', results:'View results →', question:'Question', score:'Score', finished:'Quiz completed!', perfect:'Perfect score! You answered every Katakana character correctly.', remark100:'Perfect! You answered every question correctly.', remark80:'Great work! A little more practice will help you reach 100%.', remark50:'Good effort. Review the characters you missed below.', remarkLow:'Keep practising. Repetition will help these characters become familiar.', missed:'Characters to review:', retry:'🔄 Retake quiz', back:'🏠 All quizzes', typePlaceholder:'Type the romaji (e.g. ka, shi, tsu)', submit:'Submit', customBadge:'Custom quiz', customSubtitle:'Your saved Katakana practice set', titleLabel:'Quiz title', rowLabel:'Choose rows (you can select more than one)', save:'Save slot', cancel:'Cancel', noChars:'This quiz has no valid Katakana characters.', answerRequired:'Type an answer before submitting.', modeMC:'Multiple choice (MCQ)', modeType:'Type your answer', prompt:'What is the correct romaji for this Katakana character?', backLearn:'← Katakana Learn', themeDark:'🌙 Dark', themeLight:'☀️ Light' },
+          bn: { addSlot:'＋ নতুন কাস্টম কুইজ স্লট তৈরি করুন', addSlotHint:'এক বা একাধিক সারি বেছে নিন', storageRead:'কিছু সংরক্ষিত কাস্টম স্লটের তথ্য ভুল ছিল, তাই সেগুলো দেখানো হয়নি।', storageWrite:'কাস্টম স্লট সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ পরীক্ষা করুন।', confirmDelete:'এই কাস্টম কুইজ স্লটটি মুছে ফেলবে?', titleRequired:'কুইজের শিরোনাম লিখুন (১–৫০ অক্ষর)।', rowsRequired:'অন্তত একটি সারি নির্বাচন করুন।', correct:'সঠিক উত্তর! 🎉', wrong:'উত্তরটি সঠিক নয়। সঠিক রোমাজি: ', next:'পরবর্তী অক্ষর →', results:'ফলাফল দেখুন →', question:'প্রশ্ন', score:'স্কোর', finished:'কুইজ সম্পন্ন হয়েছে!', perfect:'অসাধারণ! সব কাতাকানা অক্ষরের সঠিক উত্তর দিয়েছেন।', remark100:'নিখুঁত ফলাফল! সব প্রশ্নের সঠিক উত্তর দিয়েছেন।', remark80:'দারুণ হয়েছে! আর একটু অনুশীলন করলে শতভাগ হবে।', remark50:'ভালো চেষ্টা! নিচে ভুল হওয়া অক্ষরগুলো আবার দেখুন।', remarkLow:'চিন্তা নেই। নিয়মিত অনুশীলনে অক্ষরগুলো মনে থাকবে।', missed:'আবার দেখে নিন:', retry:'🔄 আবার পরীক্ষা দিন', back:'🏠 সব কুইজে ফিরে যান', typePlaceholder:'রোমাজি লিখুন (যেমন: ka, shi, tsu)', submit:'জমা দিন', customBadge:'কাস্টম কুইজ', customSubtitle:'আপনার সংরক্ষিত কাতাকানা অনুশীলন', titleLabel:'কুইজের শিরোনাম', rowLabel:'সারি বাছাই করুন (একাধিক বাছাই করা যাবে)', save:'স্লট সেভ করুন', cancel:'বাতিল', noChars:'এই কুইজে বৈধ কাতাকানা অক্ষর নেই।', answerRequired:'জমা দেওয়ার আগে উত্তর লিখুন।', modeMC:'অপশন বাছাই (MCQ)', modeType:'টাইপ করে উত্তর', prompt:'এই কাতাকানা অক্ষরটির সঠিক রোমাজি কী?', backLearn:'← কাতাকানা শেখা', themeDark:'🌙 অন্ধকার', themeLight:'☀️ হালকা' },
+          ja: { addSlot:'＋ カスタムクイズを作成', addSlotHint:'1つ以上の行を選択', storageRead:'一部の保存済みカスタムスロットに問題があり、読み込みをスキップしました。', storageWrite:'カスタムスロットを保存できません。ブラウザーの保存容量を確認してください。', confirmDelete:'このカスタムクイズを削除しますか？', titleRequired:'クイズ名を1〜50文字で入力してください。', rowsRequired:'少なくとも1行を選択してください。', correct:'正解です！🎉', wrong:'不正解です。正しいローマ字：', next:'次の文字 →', results:'結果を見る →', question:'問題', score:'得点', finished:'クイズ完了！', perfect:'すばらしい！すべてのカタカナに正解しました。', remark100:'満点です！すべての問題に正解しました。', remark80:'よくできました。もう少し練習すれば満点です。', remark50:'よく頑張りました。間違えた文字を復習しましょう。', remarkLow:'繰り返し練習すると、文字を覚えやすくなります。', missed:'復習する文字：', retry:'🔄 もう一度挑戦', back:'🏠 クイズ一覧へ', typePlaceholder:'ローマ字を入力（例：ka、shi、tsu）', submit:'送信', customBadge:'カスタムクイズ', customSubtitle:'保存したカタカナ練習セット', titleLabel:'クイズ名', rowLabel:'行を選択（複数選択可）', save:'保存', cancel:'キャンセル', noChars:'有効なカタカナがありません。', answerRequired:'答えを入力してください。', modeMC:'選択式（MCQ）', modeType:'入力して回答', prompt:'このカタカナの正しいローマ字は何ですか？', backLearn:'← カタカナ学習へ', themeDark:'🌙 ダーク', themeLight:'☀️ ライト' }
+        };
+        const SLOT_TEXT = {
+          en: { rows:[['Row 1 (Vowels)','Five basic vowels','Row 1'],['Row 2 (カ–コ)','Five characters in the Ka row','Row 2'],['Row 3 (サ–ソ)','Five characters in the Sa row','Row 3'],['Row 4 (タ–ト)','Five characters in the Ta row','Row 4'],['Row 5 (ナ–ノ)','Five characters in the Na row','Row 5'],['Row 6 (ハ–ホ)','Five characters in the Ha row','Row 6'],['Row 7 (マ–モ)','Five characters in the Ma row','Row 7'],['Row 8 (ヤ–ヨ)','Three characters in the Ya row','Row 8'],['Row 9 (ラ–ロ)','Five characters in the Ra row','Row 9'],['Row 10 (ワ–ン)','The final three basic characters','Row 10']], mega1:{badge:'Mega quiz 1',title:'First 20 characters (ア–ト)',subtitle:'Shuffled quiz from rows 1–4'}, mega2:{badge:'Mega quiz 2',title:'Next 23 characters (ナ–ロ)',subtitle:'Shuffled quiz from rows 5–9'}, megaFinal:{badge:'Final challenge',title:'All 46 basic Katakana characters',subtitle:'Complete review of all 10 rows'}, special:{badge:'Special practice',title:'Five visually similar characters (シ, ツ, ソ, ン, ノ)',subtitle:'Practise five Katakana characters that are easy to confuse'} },
+          bn: { rows:[['সারি ১ (স্বরবর্ণ)','জাপানি ভাষার মূল ৫টি স্বরবর্ণ','সারি ১'],['সারি ২ (カ–コ)','কা-সারির ৫টি অক্ষর','সারি ২'],['সারি ৩ (サ–ソ)','সা-সারির ৫টি অক্ষর','সারি ৩'],['সারি ৪ (タ–ト)','তা-সারির ৫টি অক্ষর','সারি ৪'],['সারি ৫ (ナ–ノ)','না-সারির ৫টি অক্ষর','সারি ৫'],['সারি ৬ (ハ–ホ)','হা-সারির ৫টি অক্ষর','সারি ৬'],['সারি ৭ (マ–モ)','মা-সারির ৫টি অক্ষর','সারি ৭'],['সারি ৮ (ヤ–ヨ)','ইয়া-সারির ৩টি অক্ষর','সারি ৮'],['সারি ৯ (ラ–ロ)','রা-সারির ৫টি অক্ষর','সারি ৯'],['সারি ১০ (ワ–ン)','শেষ ৩টি মৌলিক অক্ষর','সারি ১০']], mega1:{badge:'মেগা কুইজ ১',title:'প্রথম ২০টি অক্ষর (ア–ト)',subtitle:'সারি ১–৪ থেকে এলোমেলো পরীক্ষা'}, mega2:{badge:'মেগা কুইজ ২',title:'পরের ২৩টি অক্ষর (ナ–ロ)',subtitle:'সারি ৫–৯ থেকে এলোমেলো পরীক্ষা'}, megaFinal:{badge:'ফাইনাল চ্যালেঞ্জ',title:'সম্পূর্ণ ৪৬টি মৌলিক কাতাকানা অক্ষর',subtitle:'১০টি সারির সম্পূর্ণ রিভিশন'}, special:{badge:'বিশেষ অনুশীলন',title:'দেখতে কাছাকাছি ৫টি অক্ষর (シ, ツ, ソ, ン, ノ)',subtitle:'সহজে গুলিয়ে যেতে পারে এমন পাঁচটি কাতাকানা অক্ষরের অনুশীলন'} },
+          ja: { rows:[['第1行（母音）','日本語の基本母音5文字','第1行'],['第2行（カ–コ）','か行のカタカナ5文字','第2行'],['第3行（サ–ソ）','さ行のカタカナ5文字','第3行'],['第4行（タ–ト）','た行のカタカナ5文字','第4行'],['第5行（ナ–ノ）','な行のカタカナ5文字','第5行'],['第6行（ハ–ホ）','は行のカタカナ5文字','第6行'],['第7行（マ–モ）','ま行のカタカナ5文字','第7行'],['第8行（ヤ–ヨ）','や行のカタカナ3文字','第8行'],['第9行（ラ–ロ）','ら行のカタカナ5文字','第9行'],['第10行（ワ–ン）','基本カタカナの最後の3文字','第10行']], mega1:{badge:'メガクイズ1',title:'最初の20文字（ア–ト）',subtitle:'第1〜4行から出題'}, mega2:{badge:'メガクイズ2',title:'次の23文字（ナ–ロ）',subtitle:'第5〜9行から出題'}, megaFinal:{badge:'最終チャレンジ',title:'基本カタカナ46文字すべて',subtitle:'10行すべての総復習'}, special:{badge:'特別練習',title:'形が似ている5文字（シ、ツ、ソ、ン、ノ）',subtitle:'間違えやすい5つのカタカナを練習'} }
+        };
+        let currentQuizLanguage = 'en';
+        function labelsForCount(lang) { return lang === 'bn' ? 'টি অক্ষর' : lang === 'ja' ? '文字' : 'characters'; }
+        function formatNumber(n, lang=currentQuizLanguage) { return lang === 'bn' ? toBengaliNumber(n) : String(n); }
+        function applyQuizLanguage(lang) {
+            currentQuizLanguage = QUIZ_TEXT[lang] ? lang : 'en';
+            const t = QUIZ_TEXT[currentQuizLanguage];
+            document.documentElement.lang = currentQuizLanguage;
+            const set = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+            set('brand-title','Katkana Quiz Portal');
+            set('interface-language-label', currentQuizLanguage==='bn'?'ওয়েবসাইটের ভাষা':currentQuizLanguage==='ja'?'表示言語':'Interface language');
+            const langSelect=document.getElementById('quiz-language-select'); if(langSelect) langSelect.setAttribute('aria-label', currentQuizLanguage==='bn'?'ওয়েবসাইটের ভাষা':currentQuizLanguage==='ja'?'表示言語':'Website language');
+            const themeToggle=document.getElementById('quiz-theme-toggle'); if(themeToggle) themeToggle.setAttribute('aria-label', currentQuizLanguage==='bn'?'থিম পরিবর্তন করুন':currentQuizLanguage==='ja'?'テーマを変更':'Change theme');
+            set('brand-subtitle', currentQuizLanguage==='bn' ? 'কাতাকানা (カタカナ) অনুশীলন ও ইন্টারঅ্যাক্টিভ কুইজ পোর্টাল' : currentQuizLanguage==='ja' ? 'カタカナ練習・インタラクティブクイズ' : 'Katakana Practice · Interactive Quiz Portal');
+            set('section-step-one', currentQuizLanguage==='bn'?'ধাপ ১ • সারি ভিত্তিক':currentQuizLanguage==='ja'?'ステップ1 • 行別':'STEP 1 • ROW PRACTICE');
+            set('section-one-title', currentQuizLanguage==='bn'?'সারি ভিত্তিক কাতাকানা কুইজ':currentQuizLanguage==='ja'?'行別カタカナクイズ':'Row-based Katakana quizzes');
+            set('section-one-help', currentQuizLanguage==='bn'?'যেকোনো একটি সারিতে ক্লিক করে পরীক্ষা শুরু করুন':currentQuizLanguage==='ja'?'行を選んでクイズを始めましょう':'Choose a row to start a quiz');
+            set('section-step-two', currentQuizLanguage==='bn'?'ধাপ ২ • মেগা টেস্ট':currentQuizLanguage==='ja'?'ステップ2 • 総合テスト':'STEP 2 • MEGA TEST');
+            set('section-two-title', currentQuizLanguage==='bn'?'মেগা কুইজ ও রিভিশন':currentQuizLanguage==='ja'?'メガクイズと復習':'Mega quizzes & revision');
+            set('section-two-help', currentQuizLanguage==='bn'?'একাধিক সারির অক্ষর একসাথে মিলিয়ে নিজেকে যাচাই করুন':currentQuizLanguage==='ja'?'複数の行をまとめて復習しましょう':'Review characters from multiple rows together');
+            set('section-step-three', currentQuizLanguage==='bn'?'ধাপ ৩ • কাস্টম অনুশীলন':currentQuizLanguage==='ja'?'ステップ3 • カスタム練習':'STEP 3 • CUSTOM PRACTICE');
+            set('section-three-title', currentQuizLanguage==='bn'?'কাস্টম কুইজ স্লট':currentQuizLanguage==='ja'?'カスタムクイズ':'Custom quiz slots');
+            set('section-three-help', currentQuizLanguage==='bn'?'নিজের পছন্দমতো অক্ষরের কুইজ তৈরি করুন (ব্রাউজারে সংরক্ষিত থাকবে)':currentQuizLanguage==='ja'?'好きな文字を選んでクイズを作成できます（ブラウザーに保存）':'Create your own Katakana quiz sets (saved in this browser)');
+            set('question-prompt',t.prompt); set('mode-mc-btn',t.modeMC); set('mode-type-btn',t.modeType); set('typing-submit-btn',t.submit);
+            set('next-question-btn',isAnswered ? (currentIndex===questions.length-1?t.results:t.next) : t.next);
+            set('result-heading',t.finished); set('result-score-label',currentQuizLanguage==='bn'?'প্রাপ্ত স্কোর':currentQuizLanguage==='ja'?'得点':'Score'); set('result-accuracy-label',currentQuizLanguage==='bn'?'সঠিকতার হার':currentQuizLanguage==='ja'?'正答率':'Accuracy');
+            if (activeSlot && questions.length) { const pct=Math.round(score/questions.length*100); set('result-remark',pct===100?t.remark100:pct>=80?t.remark80:pct>=50?t.remark50:t.remarkLow); }
+            set('retry-quiz-btn',t.retry); set('result-back-btn',t.back); set('custom-cancel-btn',t.cancel); set('custom-save-btn',t.save);
+            set('footer-brand','Katakana Quiz Portal'); set('footer-tagline',currentQuizLanguage==='bn'?'সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন':currentQuizLanguage==='ja'?'楽しく簡単に日本語を学びましょう':'© Copyright World Language Server 2026');
+            const topBack=document.getElementById('quiz-back-dashboard-btn'); if(topBack) topBack.lastChild.textContent=' '+t.back;
+            const prompt=document.getElementById('question-prompt'); if(prompt) prompt.textContent=t.prompt;
+            const resultBack=document.getElementById('result-back-btn'); if(resultBack) resultBack.textContent=t.back;
+            const progress=document.querySelector('[role=progressbar]'); if(progress) progress.setAttribute('aria-label', currentQuizLanguage==='bn'?'কুইজের অগ্রগতি':currentQuizLanguage==='ja'?'クイズの進行状況':'Quiz progress');
+            set('missed-heading','⚠️ '+t.missed); set('perfect-score-box','🌟 '+t.perfect);
+            set('custom-modal-title',currentQuizLanguage==='bn'?'নতুন কাস্টম কুইজ স্লট':currentQuizLanguage==='ja'?'新しいカスタムクイズ':'Create a custom quiz slot');
+            set('custom-modal-help',currentQuizLanguage==='bn'?'পছন্দমতো কাতাকানা সারি বাছাই করে স্লট তৈরি করুন। এটি এই ব্রাউজারে সংরক্ষিত থাকবে।':currentQuizLanguage==='ja'?'好きなカタカナの行を選択します。このブラウザーに保存されます。':'Choose Katakana rows for your quiz. The slot is saved in this browser.');
+            set('custom-title-label',t.titleLabel); set('custom-rows-label',t.rowLabel); set('custom-modal-error',t.rowsRequired);
+            const closeModal=document.getElementById('custom-close-btn'); if(closeModal) closeModal.setAttribute('aria-label',currentQuizLanguage==='bn'?'ডায়ালগ বন্ধ করুন':currentQuizLanguage==='ja'?'ダイアログを閉じる':'Close dialog');
+            const titleInput=document.getElementById('custom-slot-title'); if(titleInput) titleInput.placeholder=currentQuizLanguage==='bn'?'যেমন: সি ও সু অক্ষরের অনুশীলন':currentQuizLanguage==='ja'?'例：シとツの練習':'e.g. Shi and Tsu practice';
+            const romajiInput=document.getElementById('romaji-input'); if(romajiInput) romajiInput.placeholder=t.typePlaceholder;
+            const back=document.getElementById('back-to-katakana-learn'); if(back) back.textContent=t.backLearn;
+            if(langSelect) langSelect.value=currentQuizLanguage;
+            const themeBtn=document.getElementById('quiz-theme-toggle'); if(themeBtn) themeBtn.textContent=document.documentElement.classList.contains('dark')?t.themeLight:t.themeDark;
+            renderDashboard();
+            if (activeSlot) {
+                const badge=document.getElementById('active-quiz-badge'); if(badge) badge.textContent=slotPresentation(activeSlot).title;
+                if (isAnswered && lastAnswerCorrect !== null) { const item=questions[currentIndex], feedback=document.getElementById('feedback-text'); feedback.textContent=lastAnswerCorrect?t.correct:t.wrong+item.romaji; }
+                updateProgressUI();
+            }
+        }
+        function applyQuizTheme(theme) {
+            const dark=theme==='dark'; document.documentElement.classList.toggle('dark',dark);
+            const btn=document.getElementById('quiz-theme-toggle'); if(btn){btn.textContent=dark?QUIZ_TEXT[currentQuizLanguage].themeLight:QUIZ_TEXT[currentQuizLanguage].themeDark;btn.setAttribute('aria-pressed',String(dark));}
+            try { localStorage.setItem('hiragana-theme',dark?'dark':'light'); } catch(e) {}
+        }
+        function initSharedPreferences() {
+            let lang='en', theme='light';
+            try { lang=localStorage.getItem('ls-interface-language')||'en'; theme=localStorage.getItem('hiragana-theme')||'light'; } catch(e) {}
+            applyQuizTheme(theme); applyQuizLanguage(lang);
+            const ls=document.getElementById('quiz-language-select'); if(ls) ls.addEventListener('change',()=>{try{localStorage.setItem('ls-interface-language',ls.value);}catch(e){} applyQuizLanguage(ls.value);});
+            const tb=document.getElementById('quiz-theme-toggle'); if(tb) tb.addEventListener('click',()=>applyQuizTheme(document.documentElement.classList.contains('dark')?'light':'dark'));
+            window.addEventListener('storage',e=>{if(e.key==='ls-interface-language'&&QUIZ_TEXT[e.newValue])applyQuizLanguage(e.newValue);if(e.key==='hiragana-theme'&&['light','dark'].includes(e.newValue)){document.documentElement.classList.toggle('dark',e.newValue==='dark');const b=document.getElementById('quiz-theme-toggle');if(b)b.textContent=document.documentElement.classList.contains('dark')?QUIZ_TEXT[currentQuizLanguage].themeLight:QUIZ_TEXT[currentQuizLanguage].themeDark;}});
+        }
+
+        /**
+         * ===================================================================
+         * ধাপ ক: কাতাকানা মূল ডেটাসেট (৪৬টি অক্ষর ১০টি কলাম অনুযায়ী সাজানো)
+         * ===================================================================
+         */
+        const KATAKANA_ROWS = {
+            row1: [
+                { char: 'ア', romaji: 'a' }, { char: 'イ', romaji: 'i' }, { char: 'ウ', romaji: 'u' }, { char: 'エ', romaji: 'e' }, { char: 'オ', romaji: 'o' }
+            ],
+            row2: [
+                { char: 'カ', romaji: 'ka' }, { char: 'キ', romaji: 'ki' }, { char: 'ク', romaji: 'ku' }, { char: 'ケ', romaji: 'ke' }, { char: 'コ', romaji: 'ko' }
+            ],
+            row3: [
+                { char: 'サ', romaji: 'sa' }, { char: 'シ', romaji: 'shi' }, { char: 'ス', romaji: 'su' }, { char: 'セ', romaji: 'se' }, { char: 'ソ', romaji: 'so' }
+            ],
+            row4: [
+                { char: 'タ', romaji: 'ta' }, { char: 'チ', romaji: 'chi' }, { char: 'ツ', romaji: 'tsu' }, { char: 'テ', romaji: 'te' }, { char: 'ト', romaji: 'to' }
+            ],
+            row5: [
+                { char: 'ナ', romaji: 'na' }, { char: 'ニ', romaji: 'ni' }, { char: 'ヌ', romaji: 'nu' }, { char: 'ネ', romaji: 'ne' }, { char: 'ノ', romaji: 'no' }
+            ],
+            row6: [
+                { char: 'ハ', romaji: 'ha' }, { char: 'ヒ', romaji: 'hi' }, { char: 'フ', romaji: 'fu' }, { char: 'ヘ', romaji: 'he' }, { char: 'ホ', romaji: 'ho' }
+            ],
+            row7: [
+                { char: 'マ', romaji: 'ma' }, { char: 'ミ', romaji: 'mi' }, { char: 'ム', romaji: 'mu' }, { char: 'メ', romaji: 'me' }, { char: 'モ', romaji: 'mo' }
+            ],
+            row8: [
+                { char: 'ヤ', romaji: 'ya' }, { char: 'ユ', romaji: 'yu' }, { char: 'ヨ', romaji: 'yo' }
+            ],
+            row9: [
+                { char: 'ラ', romaji: 'ra' }, { char: 'リ', romaji: 'ri' }, { char: 'ル', romaji: 'ru' }, { char: 'レ', romaji: 're' }, { char: 'ロ', romaji: 'ro' }
+            ],
+            row10: [
+                { char: 'ワ', romaji: 'wa' }, { char: 'ヲ', romaji: 'wo' }, { char: 'ン', romaji: 'n' }
+            ]
+        };
+
+        // সব ৪৬টি কাতাকানা অক্ষরের সম্মিলিত তালিকা
+        const ALL_46_KATAKANA = [
+            ...KATAKANA_ROWS.row1, ...KATAKANA_ROWS.row2, ...KATAKANA_ROWS.row3, ...KATAKANA_ROWS.row4, ...KATAKANA_ROWS.row5,
+            ...KATAKANA_ROWS.row6, ...KATAKANA_ROWS.row7, ...KATAKANA_ROWS.row8, ...KATAKANA_ROWS.row9, ...KATAKANA_ROWS.row10
+        ];
+
+        /**
+         * ===================================================================
+         * ধাপ খ: মডুলার কুইজ স্লট কনফিগারেশন (QUIZ_SLOTS)
+         * 
+         * ভবিষ্যতে নতুন পাঠ (যেমন: দাকুতেন ガ ギ グ, হানদাকুতেন パ ピ プ,
+         * ইউওন キャ キュ キョ বা ভোকাবুলারি) যোগ করার নিয়ম:
+         * নিচের QUIZ_SLOTS অ্যারের ভেতরে নিচের ফরম্যাটে একটি অবজেক্ট কপি-পেস্ট করুন:
+         * 
+         * {
+         *     id: 'dakuten-ga',
+         *     category: 'custom', // 'column', 'milestone', অথবা 'custom'
+         *     badge: 'দাকুতেন পাঠ',
+         *     title: 'Dakuten (ガ - ゴ)',
+         *     subtitle: 'দাকুতেন যুক্ত কাতাকানা অক্ষর',
+         *     previewChars: 'ガ ギ グ ゲ ゴ',
+         *     characters: [
+         *         { char: 'ガ', romaji: 'ga' },
+         *         { char: 'ギ', romaji: 'gi' },
+         *         { char: 'グ', romaji: 'gu' },
+         *         { char: 'ゲ', romaji: 'ge' },
+         *         { char: 'ゴ', romaji: 'go' }
+         *     ]
+         * },
+         * ===================================================================
+         */
+        const QUIZ_SLOTS = [
+            // --- সেকশন ১: সারি ভিত্তিক কাতাকানা কুইজ (১০টি কলাম) ---
+            {
+                id: 'col-1',
+                category: 'column',
+                badge: 'সারি ১',
+                title: 'Row 1 (ア - オ)',
+                subtitle: 'প্রথম ৫টি স্বরবর্ণ অক্ষর',
+                previewChars: 'ア イ ウ エ オ',
+                characters: KATAKANA_ROWS.row1
+            },
+            {
+                id: 'col-2',
+                category: 'column',
+                badge: 'সারি ২',
+                title: 'Row 2 (カ - コ)',
+                subtitle: 'Ka-কলামের ৫টি অক্ষর',
+                previewChars: 'カ キ ク ケ コ',
+                characters: KATAKANA_ROWS.row2
+            },
+            {
+                id: 'col-3',
+                category: 'column',
+                badge: 'সারি ৩',
+                title: 'Row 3 (サ - ソ)',
+                subtitle: 'Sa-কলামের ৫টি অক্ষর',
+                previewChars: 'サ シ ス セ ソ',
+                characters: KATAKANA_ROWS.row3
+            },
+            {
+                id: 'col-4',
+                category: 'column',
+                badge: 'সারি ৪',
+                title: 'Row 4 (タ - ト)',
+                subtitle: 'Ta-কলামের ৫টি অক্ষর',
+                previewChars: 'タ チ ツ テ ト',
+                characters: KATAKANA_ROWS.row4
+            },
+            {
+                id: 'col-5',
+                category: 'column',
+                badge: 'সারি ৫',
+                title: 'Row 5 (ナ - ノ)',
+                subtitle: 'Na-কলামের ৫টি অক্ষর',
+                previewChars: 'ナ ニ ヌ ネ ノ',
+                characters: KATAKANA_ROWS.row5
+            },
+            {
+                id: 'col-6',
+                category: 'column',
+                badge: 'সারি ৬',
+                title: 'Row 6 (ハ - ホ)',
+                subtitle: 'Ha-কলামের ৫টি অক্ষর',
+                previewChars: 'ハ ヒ フ ヘ ホ',
+                characters: KATAKANA_ROWS.row6
+            },
+            {
+                id: 'col-7',
+                category: 'column',
+                badge: 'সারি ৭',
+                title: 'Row 7 (マ - モ)',
+                subtitle: 'Ma-কলামের ৫টি অক্ষর',
+                previewChars: 'マ ミ ム メ モ',
+                characters: KATAKANA_ROWS.row7
+            },
+            {
+                id: 'col-8',
+                category: 'column',
+                badge: 'সারি ৮',
+                title: 'Row 8 (ヤ - ヨ)',
+                subtitle: 'Ya-কলামের ৩টি অক্ষর',
+                previewChars: 'ヤ ユ ヨ',
+                characters: KATAKANA_ROWS.row8
+            },
+            {
+                id: 'col-9',
+                category: 'column',
+                badge: 'সারি ৯',
+                title: 'Row 9 (ラ - ロ)',
+                subtitle: 'Ra-কলামের ৫টি অক্ষর',
+                previewChars: 'ラ リ ル レ ロ',
+                characters: KATAKANA_ROWS.row9
+            },
+            {
+                id: 'col-10',
+                category: 'column',
+                badge: 'সারি ১০',
+                title: 'Row 10 (ワ - ン)',
+                subtitle: 'শেষ ৩টি মৌলিক অক্ষর (Wa, Wo, N)',
+                previewChars: 'ワ ヲ ン',
+                characters: KATAKANA_ROWS.row10
+            },
+
+            // --- সেকশন ২: মেগা কুইজ ও রিভিশন (Mega Quizzes & Revision) ---
+            {
+                id: 'mega-first-20',
+                category: 'milestone',
+                badge: 'মেগা কুইজ ১',
+                title: 'প্রথম ২০টি অক্ষর (ア - ト)',
+                subtitle: 'সারি ১ থেকে ৪ পর্যন্ত এলোমেলো পরীক্ষা',
+                previewChars: 'ア〜オ • カ〜コ • サ〜ソ • タ〜ト',
+                characters: [
+                    ...KATAKANA_ROWS.row1,
+                    ...KATAKANA_ROWS.row2,
+                    ...KATAKANA_ROWS.row3,
+                    ...KATAKANA_ROWS.row4
+                ]
+            },
+            {
+                id: 'mega-next-23',
+                category: 'milestone',
+                badge: 'মেগা কুইজ ২',
+                title: 'পরের ২৩টি অক্ষর (ナ - ロ)',
+                subtitle: 'সারি ৫ থেকে ৯ পর্যন্ত (ナ থেকে ロ পর্যন্ত)',
+                previewChars: 'ナ〜ノ • ハ〜ホ • マ〜モ • ヤ〜ヨ • ラ〜ロ',
+                characters: [
+                    ...KATAKANA_ROWS.row5,
+                    ...KATAKANA_ROWS.row6,
+                    ...KATAKANA_ROWS.row7,
+                    ...KATAKANA_ROWS.row8,
+                    ...KATAKANA_ROWS.row9
+                ]
+            },
+            {
+                id: 'mega-all-46',
+                category: 'milestone',
+                badge: 'ফাইনাল চ্যালেঞ্জ',
+                title: 'সম্পূর্ণ ৪৬টি কাতাকানা অক্ষর (ア - ン)',
+                subtitle: 'সবগুলো সারির চূড়ান্ত পরীক্ষা',
+                previewChars: 'ア–ン • 46 Basic Katakana',
+                characters: ALL_46_KATAKANA
+            },
+
+            // --- সেকশন ৩: কাস্টম স্লট (নমুনা স্পেশাল স্লট) ---
+            {
+                id: 'custom-tricky-twins',
+                category: 'custom',
+                badge: 'স্পেশাল অনুশীলন',
+                title: 'দেখতে কাছাকাছি ৫টি অক্ষর (シ, ツ, ソ, ン, ノ)',
+                subtitle: 'কাতাকানার সবচেয়ে বিভ্রান্তিকর অক্ষরগুলোর অনুশীলন',
+                previewChars: 'シ(shi) • ツ(tsu) • ソ(so) • ン(n) • ノ(no)',
+                characters: [
+                    { char: 'シ', romaji: 'shi' },
+                    { char: 'ツ', romaji: 'tsu' },
+                    { char: 'ソ', romaji: 'so' },
+                    { char: 'ン', romaji: 'n' },
+                    { char: 'ノ', romaji: 'no' }
+                ]
+            }
+        ];
+
+        // Katakana-only custom slot storage. Existing valid user slots are retained.
+        const STORAGE_KEY = 'ljt_katakana_custom_slots_v1';
+        const VALID_KANA = new Map(ALL_46_KATAKANA.map(item => [item.char, item.romaji]));
+        let storageReadFailed = false;
+        let storageWriteFailed = false;
+
+        function validateCustomSlot(slot) {
+            if (!slot || typeof slot !== 'object' || Array.isArray(slot)) return false;
+            if (typeof slot.id !== 'string' || !/^custom-user-[a-zA-Z0-9-]{1,80}$/.test(slot.id)) return false;
+            if (slot.category !== 'custom' || slot.isUserCreated !== true) return false;
+            if (typeof slot.title !== 'string' || !slot.title.trim() || slot.title.trim().length > 50) return false;
+            if (!Array.isArray(slot.characters) || slot.characters.length < 1 || slot.characters.length > 46) return false;
+            return slot.characters.every(item => item && typeof item === 'object' && VALID_KANA.get(item.char) === item.romaji);
+        }
+
+        function getSavedCustomSlots() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) { storageReadFailed = true; return []; }
+                const valid = parsed.filter(validateCustomSlot);
+                if (valid.length !== parsed.length) storageReadFailed = true;
+                return valid;
+            } catch (err) {
+                storageReadFailed = true;
+                return [];
+            }
+        }
+
+        function saveCustomSlotsToStorage(slots) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(slots.filter(validateCustomSlot)));
+                storageWriteFailed = false;
+                return true;
+            } catch (err) {
+                storageWriteFailed = true;
+                return false;
+            }
+        }
+
+        function getAllSlots() {
+            return [...QUIZ_SLOTS, ...getSavedCustomSlots()];
+        }
+
+
+        // ইংরেজি সংখ্যাকে বাংলায় রূপান্তরের ফাংশন
+        function toBengaliNumber(num) {
+            const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return num.toString().replace(/\d/g, d => digits[d]);
+        }
+
+        // Fisher-Yates অ্যালগরিদম দিয়ে অ্যারে এলোমেলো (Shuffle) করা
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * ===================================================================
+         * ড্যাশবোর্ড রেন্ডারিং লজিক
+         * ===================================================================
+         */
+        function makeText(tag, className, value) {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            el.textContent = value == null ? '' : String(value);
+            return el;
+        }
+
+        function slotPresentation(slot) {
+            const labels = SLOT_TEXT[currentQuizLanguage] || SLOT_TEXT.en;
+            const index = Number((slot.id.match(/col-(\d+)/) || [])[1] || 0) - 1;
+            if (slot.category === 'column' && index >= 0) return { badge: labels.rows[index][2], title: labels.rows[index][0], subtitle: labels.rows[index][1] };
+            if (slot.id === 'mega-first-20') return labels.mega1;
+            if (slot.id === 'mega-next-23') return labels.mega2;
+            if (slot.id === 'mega-all-46') return labels.megaFinal;
+            if (slot.id === 'custom-tricky-twins') return labels.special;
+            return { badge: labels.customBadge, title: slot.title, subtitle: Array.isArray(slot.rowKeys) ? `${slot.rowKeys.length} ${currentQuizLanguage==='bn'?'টি সারির নির্বাচিত অক্ষর':currentQuizLanguage==='ja'?'行から選択した文字':'selected rows'}` : (slot.subtitle || labels.customSubtitle) };
+        }
+
+        function createSlotCard(slot) {
+            const text = slotPresentation(slot);
+            const count = slot.characters.length;
+            const isColumn = slot.category === 'column';
+            const isMilestone = slot.category === 'milestone';
+            const card = document.createElement('article');
+            card.className = isColumn
+                ? 'quiz-card bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-indigo-400 shadow-sm hover:shadow-lg flex flex-col justify-between group'
+                : isMilestone
+                    ? 'quiz-card bg-gradient-to-br from-white to-rose-50/40 rounded-2xl p-6 border-2 border-rose-100 hover:border-rose-500 shadow-sm hover:shadow-xl flex flex-col justify-between group'
+                    : 'quiz-card bg-white rounded-2xl p-5 border border-emerald-200 hover:border-emerald-500 shadow-sm hover:shadow-lg flex flex-col justify-between group';
+            const start = makeText('button', 'w-full text-left rounded-xl focus-visible:outline-indigo-600', '');
+            start.type = 'button';
+            start.setAttribute('aria-label', `${text.title} — ${count} ${labelsForCount(currentQuizLanguage)}`);
+            start.addEventListener('click', () => startQuizById(slot.id));
+            const top = document.createElement('div');
+            top.className = 'flex items-center justify-between mb-3 gap-2';
+            top.appendChild(makeText('span', isMilestone ? 'text-xs font-bold text-rose-700 bg-rose-100/80 px-3 py-1 rounded-lg' : isColumn ? 'text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg' : 'text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg', text.badge));
+            top.appendChild(makeText('span', 'text-xs font-semibold text-slate-400 shrink-0', formatNumber(count, currentQuizLanguage) + ' ' + labelsForCount(currentQuizLanguage)));
+            const heading = makeText('h3', (isMilestone ? 'text-xl' : 'text-lg') + ' font-bold text-slate-900 group-hover:text-indigo-600 transition-colors', text.title);
+            const sub = makeText('p', 'text-xs text-slate-500 mt-1', text.subtitle);
+            const bottom = document.createElement('div');
+            bottom.className = 'mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2';
+            bottom.appendChild(makeText('span', 'jp-char text-xs sm:text-sm font-bold text-slate-600 tracking-wide break-words', slot.previewChars));
+            bottom.appendChild(makeText('span', 'shrink-0 w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center text-sm font-bold', '→'));
+            start.append(top, heading, sub, bottom);
+            card.appendChild(start);
+            if (slot.isUserCreated) {
+                const del = makeText('button', 'self-end mt-2 text-xs text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg focus-visible:outline-indigo-600', currentQuizLanguage === 'bn' ? 'স্লট মুছুন ×' : currentQuizLanguage === 'ja' ? '削除 ×' : 'Delete slot ×');
+                del.type = 'button';
+                del.addEventListener('click', () => deleteUserCustomSlot(slot.id));
+                card.appendChild(del);
+            }
+            return card;
+        }
+
+        function renderDashboard() {
+            const colGrid = document.getElementById('column-quizzes-grid');
+            const mileGrid = document.getElementById('milestone-quizzes-grid');
+            const customGrid = document.getElementById('custom-quizzes-grid');
+            colGrid.replaceChildren(); mileGrid.replaceChildren(); customGrid.replaceChildren();
+            getAllSlots().forEach(slot => {
+                const card = createSlotCard(slot);
+                if (slot.category === 'column') colGrid.appendChild(card);
+                else if (slot.category === 'milestone') mileGrid.appendChild(card);
+                else customGrid.appendChild(card);
+            });
+            const add = makeText('button', 'quiz-card rounded-2xl p-5 border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 flex flex-col items-center justify-center text-center min-h-[155px] group transition-all', '');
+            add.type = 'button';
+            add.addEventListener('click', openCustomModal);
+            add.appendChild(makeText('span', 'w-11 h-11 rounded-full bg-white border border-slate-200 group-hover:border-indigo-300 group-hover:bg-indigo-600 group-hover:text-white text-slate-600 flex items-center justify-center text-2xl font-bold shadow-sm mb-2', '+'));
+            add.appendChild(makeText('span', 'font-bold text-slate-800 group-hover:text-indigo-700 text-base', (QUIZ_TEXT[currentQuizLanguage] || QUIZ_TEXT.en).addSlot));
+            add.appendChild(makeText('span', 'text-xs text-slate-500 mt-0.5', (QUIZ_TEXT[currentQuizLanguage] || QUIZ_TEXT.en).addSlotHint));
+            customGrid.appendChild(add);
+            const status = document.getElementById('storage-status');
+            if (status) {
+                const msg = storageWriteFailed ? QUIZ_TEXT[currentQuizLanguage].storageWrite : storageReadFailed ? QUIZ_TEXT[currentQuizLanguage].storageRead : '';
+                status.textContent = msg;
+                status.classList.toggle('hidden', !msg);
+            }
+        }
+
+        function deleteUserCustomSlot(slotId) {
+            const t = QUIZ_TEXT[currentQuizLanguage] || QUIZ_TEXT.en;
+            if (!window.confirm(t.confirmDelete)) return;
+            const updated = getSavedCustomSlots().filter(s => s.id !== slotId);
+            if (saveCustomSlotsToStorage(updated)) renderDashboard();
+            else renderDashboard();
+        }
+
+
+        /**
+         * ===================================================================
+         * কুইজ ইঞ্জিন লজিক
+         * ===================================================================
+         */
+        let activeSlot = null;
+        let questions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let missedChars = [];
+        let isAnswered = false;
+        let quizMode = 'mc'; // 'mc' অথবা 'type'
+        let currentOptions = [];
+        let lastAnswerCorrect = null;
+
+        function startQuizById(slotId) {
+            const slot = getAllSlots().find(s => s.id === slotId);
+            if (!slot || !Array.isArray(slot.characters)) return;
+            const validChars = slot.characters.filter(item => item && VALID_KANA.get(item.char) === item.romaji);
+            if (!validChars.length) { window.alert(QUIZ_TEXT[currentQuizLanguage].noChars); return; }
+            activeSlot = { ...slot, characters: validChars };
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            document.getElementById('active-quiz-badge').textContent = slotPresentation(activeSlot).title;
+            restartCurrentQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToDashboard() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            activeSlot = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartCurrentQuiz() {
+            if (!activeSlot || !activeSlot.characters.length) return;
+            questions = shuffleArray(activeSlot.characters);
+            currentIndex = 0; score = 0; missedChars = []; isAnswered = false;
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function setQuizMode(mode) {
+            if (!['mc','type'].includes(mode)) return;
+            quizMode = mode;
+            const mcBtn=document.getElementById('mode-mc-btn'), typeBtn=document.getElementById('mode-type-btn');
+            const mcGrid=document.getElementById('mc-options-grid'), typeForm=document.getElementById('typing-form');
+            mcBtn.setAttribute('aria-pressed',String(mode==='mc')); typeBtn.setAttribute('aria-pressed',String(mode==='type'));
+            mcBtn.className=mode==='mc'?'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm':'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            typeBtn.className=mode==='type'?'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm':'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            mcGrid.classList.toggle('hidden',mode!=='mc'); typeForm.classList.toggle('hidden',mode!=='type');
+            if (mode==='type' && !isAnswered) setTimeout(()=>document.getElementById('romaji-input').focus(),30);
+        }
+
+        function renderQuestion() {
+            if (!questions.length || currentIndex >= questions.length) return;
+            isAnswered=false; lastAnswerCorrect=null;
+            const item=questions[currentIndex], t=QUIZ_TEXT[currentQuizLanguage];
+            const charEl=document.getElementById('katakana-display'); charEl.classList.remove('animate-pop'); void charEl.offsetWidth; charEl.textContent=item.char; charEl.classList.add('animate-pop');
+            const feedback=document.getElementById('feedback-text'); feedback.classList.add('hidden'); feedback.textContent='';
+            const next=document.getElementById('next-question-btn'); next.classList.add('hidden'); next.disabled=false;
+            const input=document.getElementById('romaji-input'), submit=document.getElementById('typing-submit-btn');
+            input.value=''; input.disabled=false; submit.disabled=false; submit.classList.remove('opacity-50','cursor-not-allowed');
+            input.className='romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-500 transition-colors';
+
+            // Keep every distractor inside the active slot; 3-character rows show 3 options.
+            const sameSlot=activeSlot.characters.filter(x=>x.romaji!==item.romaji);
+            const optionCount=Math.min(4,activeSlot.characters.length);
+            const distractors=shuffleArray(sameSlot).slice(0,Math.max(0,optionCount-1));
+            currentOptions=shuffleArray([item.romaji,...distractors.map(x=>x.romaji)]);
+            const grid=document.getElementById('mc-options-grid'); grid.replaceChildren();
+            currentOptions.forEach(opt=>{const btn=makeText('button','romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/50 active:scale-95 text-slate-800 transition-all shadow-sm',opt);btn.type='button';btn.dataset.value=opt;btn.addEventListener('click',()=>evaluateAnswer(opt));grid.appendChild(btn);});
+            setQuizMode(quizMode);
+            updateProgressUI();
+        }
+
+        function handleTypingSubmit(e) {
+            e.preventDefault(); if (isAnswered) return;
+            const val=document.getElementById('romaji-input').value.normalize('NFKC').trim().toLowerCase();
+            if (!val) { document.getElementById('feedback-text').textContent=QUIZ_TEXT[currentQuizLanguage].answerRequired; document.getElementById('feedback-text').className='text-sm font-bold px-4 py-2 rounded-xl bg-amber-100 text-amber-800 border border-amber-200'; document.getElementById('feedback-text').classList.remove('hidden'); return; }
+            evaluateAnswer(val);
+        }
+
+        function evaluateAnswer(userAnswer) {
+            if (isAnswered) return;
+            isAnswered=true;
+            const item=questions[currentIndex], answer=String(userAnswer).normalize('NFKC').trim().toLowerCase();
+            const accepted=item.char==='ヲ'?['wo','o']:item.char==='ン'?['n','nn']:[item.romaji];
+            const isCorrect=accepted.includes(answer); lastAnswerCorrect=isCorrect;
+            const t=QUIZ_TEXT[currentQuizLanguage], feedback=document.getElementById('feedback-text'), charCard=document.getElementById('char-card');
+            feedback.classList.remove('hidden');
+            if (isCorrect) { score++; feedback.textContent=t.correct; feedback.className='text-sm sm:text-base font-bold px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 animate-pop'; }
+            else { missedChars.push(item); feedback.textContent=t.wrong+item.romaji; feedback.className='text-sm sm:text-base font-bold px-4 py-2 rounded-xl bg-rose-100 text-rose-800 border border-rose-200 animate-pop'; charCard.classList.remove('animate-shake'); void charCard.offsetWidth; charCard.classList.add('animate-shake'); }
+            document.querySelectorAll('#mc-options-grid button').forEach(btn=>{btn.disabled=true;const val=btn.dataset.value;if(val===item.romaji){btn.className='romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white shadow-md';}else if(val===answer&&!isCorrect){btn.className='romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-rose-500 bg-rose-500 text-white shadow-md';}else{btn.className='romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 opacity-60';}});
+            const input=document.getElementById('romaji-input'), submit=document.getElementById('typing-submit-btn'); input.disabled=true; submit.disabled=true; submit.classList.add('opacity-50','cursor-not-allowed');
+            input.className=isCorrect?'romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold rounded-2xl':'romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold rounded-2xl';
+            updateProgressUI();
+            const next=document.getElementById('next-question-btn'); next.textContent=currentIndex===questions.length-1?t.results:t.next; next.classList.remove('hidden'); next.focus();
+        }
+
+        function goToNextQuestion() {
+            if (!isAnswered) return;
+            if (currentIndex<questions.length-1) { currentIndex++; renderQuestion(); }
+            else showFinalResults();
+        }
+
+        function updateProgressUI() {
+            const total=questions.length; if (!total) return;
+            const currentNum=currentIndex+1, t=QUIZ_TEXT[currentQuizLanguage];
+            document.getElementById('progress-text').textContent=`${t.question}: ${formatNumber(currentNum)} / ${formatNumber(total)}`;
+            document.getElementById('score-text').textContent=`${t.score}: ${formatNumber(score)}`;
+            const pct=Math.round(((isAnswered?currentNum-0:currentIndex)/total)*100);
+            const bar=document.querySelector('[role="progressbar"]'); bar.setAttribute('aria-valuenow',String(pct)); document.getElementById('progress-bar').style.width=`${pct}%`;
+        }
+
+        function showFinalResults() {
+            document.getElementById('quiz-active-area').classList.add('hidden'); document.getElementById('quiz-result-area').classList.remove('hidden');
+            const total=questions.length, accuracy=total?Math.round(score/total*100):0, t=QUIZ_TEXT[currentQuizLanguage];
+            document.getElementById('final-score-text').textContent=`${formatNumber(score)} / ${formatNumber(total)}`;
+            document.getElementById('final-accuracy-text').textContent=`${formatNumber(accuracy)}%`;
+            document.getElementById('result-remark').textContent=accuracy===100?t.remark100:accuracy>=80?t.remark80:accuracy>=50?t.remark50:t.remarkLow;
+            const missedBox=document.getElementById('missed-chars-box'), perfectBox=document.getElementById('perfect-score-box'), list=document.getElementById('missed-chars-list');
+            list.replaceChildren();
+            if (!missedChars.length) { missedBox.classList.add('hidden'); perfectBox.classList.remove('hidden'); }
+            else { perfectBox.classList.add('hidden'); missedBox.classList.remove('hidden'); missedChars.forEach(item=>{const card=document.createElement('div');card.className='bg-white border border-rose-200 rounded-xl p-2.5 flex flex-col items-center justify-center shadow-sm';card.append(makeText('span','jp-char text-2xl font-bold text-slate-900',item.char),makeText('span','romaji-font text-xs font-bold text-rose-600 mt-0.5',item.romaji));list.appendChild(card);}); }
+            document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow','100'); document.getElementById('progress-bar').style.width='100%';
+        }
+
+        function openCustomModal() {
+            window.customModalOpener=document.activeElement;
+            const container=document.getElementById('custom-row-checkboxes'); container.replaceChildren();
+            document.getElementById('custom-modal-error').classList.add('hidden');
+            const labels=['ア - オ','カ - コ','サ - ソ','タ - ト','ナ - ノ','ハ - ホ','マ - モ','ヤ - ヨ','ラ - ロ','ワ - ン'];
+            Object.keys(KATAKANA_ROWS).forEach((key,index)=>{
+                const label=document.createElement('label'); label.className='flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200 cursor-pointer hover:border-indigo-400';
+                const input=document.createElement('input'); input.type='checkbox'; input.name='customRows'; input.value=key; input.className='rounded text-indigo-600 focus:ring-indigo-500';
+                const span=makeText('span','text-xs font-semibold text-slate-700',`${currentQuizLanguage==='bn'?'সারি':currentQuizLanguage==='ja'?'第':'Row'}${currentQuizLanguage==='ja'?index+1+'行':' '+(index+1)} (${labels[index]})`);
+                label.append(input,span); container.appendChild(label);
+            });
+            document.getElementById('custom-slot-title').value='';
+            document.getElementById('custom-modal').classList.remove('hidden');
+            setTimeout(()=>document.getElementById('custom-slot-title').focus(),30);
+        }
+
+        function closeCustomModal() { document.getElementById('custom-modal').classList.add('hidden'); if(window.customModalOpener && typeof window.customModalOpener.focus==='function') window.customModalOpener.focus(); }
+
+        function saveCustomSlotFromUI(e) {
+            e.preventDefault();
+            const t=QUIZ_TEXT[currentQuizLanguage], title=document.getElementById('custom-slot-title').value.trim();
+            const error=document.getElementById('custom-modal-error');
+            if (!title || title.length>50) { error.textContent=t.titleRequired; error.classList.remove('hidden'); document.getElementById('custom-slot-title').focus(); return; }
+            const selected=[...document.querySelectorAll('input[name="customRows"]:checked')].map(cb=>cb.value).filter(key=>Object.prototype.hasOwnProperty.call(KATAKANA_ROWS,key));
+            if (!selected.length) { error.textContent=t.rowsRequired; error.classList.remove('hidden'); return; }
+            const chars=selected.flatMap(key=>KATAKANA_ROWS[key]);
+            const id='custom-user-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+            const rowRanges=selected.map(key=>{const r=KATAKANA_ROWS[key];return `${r[0].char}〜${r[r.length-1].char}`;});
+            const slot={id,category:'custom',isUserCreated:true,badge:t.customBadge,title,subtitle:`${selected.length} selected rows`,rowKeys:selected,previewChars:rowRanges.join(' • '),characters:chars};
+            const existing=getSavedCustomSlots(); existing.push(slot);
+            if (!saveCustomSlotsToStorage(existing)) { renderDashboard(); error.textContent=t.storageWrite; error.classList.remove('hidden'); return; }
+            closeCustomModal(); renderDashboard();
+        }
+
+
+                // Keep quiz controls explicit: Enter submits typing, Next is activated separately.
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !document.getElementById('custom-modal').classList.contains('hidden')) closeCustomModal();
+        });
+        document.getElementById('next-question-btn').addEventListener('click', goToNextQuestion);
+        document.getElementById('quiz-back-dashboard-btn').addEventListener('click', backToDashboard);
+        document.getElementById('retry-quiz-btn').addEventListener('click', restartCurrentQuiz);
+        document.getElementById('result-back-btn').addEventListener('click', backToDashboard);
+        document.getElementById('custom-close-btn').addEventListener('click', closeCustomModal);
+        document.getElementById('custom-cancel-btn').addEventListener('click', closeCustomModal);
+        document.getElementById('custom-slot-form').addEventListener('submit', saveCustomSlotFromUI);
+        document.getElementById('mode-mc-btn').addEventListener('click', () => setQuizMode('mc'));
+        document.getElementById('mode-type-btn').addEventListener('click', () => setQuizMode('type'));
+        document.querySelector('#typing-form').addEventListener('submit', handleTypingSubmit);
+        window.addEventListener('DOMContentLoaded', () => { initSharedPreferences(); renderDashboard(); setQuizMode('mc'); });
+    </script></body>
+</html>

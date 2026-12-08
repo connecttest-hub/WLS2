@@ -1,0 +1,1288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiragana Quiz Portal_World Language Server</title>
+    <!-- Tailwind CSS লোড করা হচ্ছে -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: বাংলা, ইংরেজি ও জাপানি ফন্ট -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .jp-char {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .romaji-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        /* কার্ড হোভার এবং অ্যানিমেশন */
+        .quiz-card {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .quiz-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Shared Language Server theme: same storage key as Hiragana Learn page. */
+        html.dark body { background-color:#101a2a !important; background-image:radial-gradient(#26364d 1px, transparent 1px) !important; color:#e5edf7 !important; }
+        html.dark .bg-white, html.dark .bg-white\/90 { background-color:#172235 !important; }
+        html.dark .bg-slate-50, html.dark .bg-slate-100 { background-color:#202d40 !important; }
+        html.dark .bg-indigo-50, html.dark .bg-indigo-50\/40, html.dark .bg-indigo-50\/60 { background-color:#25334f !important; }
+        html.dark .bg-rose-50, html.dark .bg-rose-50\/70 { background-color:#482b3c !important; }
+        html.dark .bg-emerald-50 { background-color:#203d3a !important; }
+        html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-slate-700 { color:#e5edf7 !important; }
+        html.dark .text-slate-600, html.dark .text-slate-500 { color:#bac7d8 !important; }
+        html.dark .text-slate-400 { color:#9aabc0 !important; }
+        html.dark .text-indigo-700, html.dark .text-indigo-600 { color:#b9c9ff !important; }
+        html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color:#ffb8ce !important; }
+        html.dark .text-emerald-800, html.dark .text-emerald-700 { color:#a8e5d3 !important; }
+        html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-200\/90 { border-color:#3b4b61 !important; }
+        html.dark .border-indigo-100, html.dark .border-indigo-200 { border-color:#465a80 !important; }
+        html.dark .border-rose-100, html.dark .border-rose-200 { border-color:#79445a !important; }
+        html.dark .border-emerald-200 { border-color:#35665b !important; }
+        html.dark input, html.dark select { color:#e5edf7 !important; background-color:#202d40 !important; border-color:#46566d !important; }
+        html.dark input::placeholder { color:#9aabc0 !important; }
+        html.dark .hover\:bg-slate-200:hover { background-color:#33445c !important; }
+        html.dark .hover\:bg-slate-800:hover { background-color:#26364d !important; }
+        html.dark .hover\:bg-indigo-700:hover { background-color:#384b78 !important; }
+        html.dark footer { background-color:rgba(23,34,53,.85) !important; border-color:#3b4b61 !important; }
+        html.dark .bg-gradient-to-br.from-white { --tw-gradient-from:#172235 var(--tw-gradient-from-position) !important; }
+        html.dark .bg-gradient-to-b.from-slate-50 { --tw-gradient-from:#202d40 var(--tw-gradient-from-position) !important; --tw-gradient-to:#25334f var(--tw-gradient-to-position) !important; }
+        html.dark header h1 { background-image:linear-gradient(to right,#f1f5f9,#c7d2fe,#fda4af) !important; }
+    
+    
+/* FIX: Mega Quiz cards — Dark Mode only */
+html.dark #milestone-quizzes-grid > div {
+    background-image: linear-gradient(
+        135deg,
+        #202e46 0%,
+        #25334f 52%,
+        #302d4b 100%
+    ) !important;
+    background-color: #202e46 !important;
+    border-color: #526486 !important;
+    color: #e5edf7 !important;
+}
+
+html.dark #milestone-quizzes-grid > div .bg-indigo-100\/80 {
+    background-color: #35476a !important;
+    color: #dbe5ff !important;
+}
+
+html.dark #milestone-quizzes-grid > div .bg-white {
+    background-color: #293952 !important;
+    color: #dbe5ff !important;
+    border-color: #526486 !important;
+}
+
+html.dark #milestone-quizzes-grid > div .border-indigo-100\/80 {
+    border-color: #526486 !important;
+}
+
+
+/* FIX: Create a Custom Quiz card — Dark Mode only */
+html.dark #custom-quizzes-grid > button {
+    background-image: linear-gradient(
+        135deg,
+        #202e46 0%,
+        #253a50 55%,
+        #263d3b 100%
+    ) !important;
+    background-color: #202e46 !important;
+    border-color: #526b78 !important;
+}
+
+html.dark #custom-quizzes-grid > button > div {
+    background-color: #30445a !important;
+    border-color: #61758c !important;
+    color: #e5edf7 !important;
+}
+
+html.dark #custom-quizzes-grid > button > span:first-of-type {
+    color: #e5edf7 !important;
+}
+
+html.dark #custom-quizzes-grid > button > span:last-of-type {
+    color: #bdcada !important;
+}
+
+html.dark #custom-quizzes-grid > button:hover {
+    border-color: #829bb8 !important;
+}
+
+    
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 selection:bg-rose-500 selection:text-white">
+
+    <!-- =====================================================================
+         ১. মেইন হেডার (Hiragana Quiz Portal)
+    ====================================================================== -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+                <label for="interface-language" class="text-xs sm:text-sm font-bold text-slate-600" data-i18n="interfaceLanguage">ওয়েবসাইটের ভাষা</label>
+                <select id="interface-language" onchange="changeInterfaceLanguage(this.value)" class="max-w-[145px] px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-700" aria-label="Website language">
+                    <option value="en">English</option><option value="bn">বাংলা</option><option value="ja">日本語</option>
+                </select>
+                <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন করুন" aria-pressed="false" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">🌙 Dark</button>
+            </div>
+            <div class="flex flex-col items-center justify-center text-center">
+            <div class="inline-flex items-center gap-2.5 sm:gap-3">
+                <!-- জাপানি হিনোমারু ও হিরাগানা ব্যাজ -->
+                <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 text-white jp-char font-black text-xl sm:text-2xl flex items-center justify-center shadow-md shadow-rose-200">
+                 あ
+                </span>
+                <h1 class="brand-font text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-rose-700 bg-clip-text text-transparent">
+                  Hiragana Quiz Portal 
+                </h1>
+            </div>
+            <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1" data-i18n="pageSubtitle">
+                হিরাগানা (ひらがな) অনুশীলন ও ইন্টারঅ্যাক্টিভ কুইজ পোর্টাল
+            </p>
+            <div class="flex justify-center mt-3">
+                <a href="hiragana_learn(8).html" id="back-to-hiragana-learn" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-rose-50">← Hiragana Learn</a>
+            </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         ২. ড্যাশবোর্ড ভিউ (সব কুইজের স্লট তালিকা)
+    ====================================================================== -->
+    <main id="dashboard-view" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-pop">
+        
+        <!-- সেকশন ১: প্রতিটি সারির আলাদা কুইজ -->
+        <section class="mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-3 mb-6 gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-100">ধাপ ১ • সারি ভিত্তিক</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">প্রতিটি সারির আলাদা কুইজ (Row-by-Row)</h2>
+                </div>
+                <p class="text-sm text-slate-500">যেকোনো একটি সারিতে ক্লিক করে পরীক্ষা শুরু করুন</p>
+            </div>
+
+            <!-- সারি কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে) -->
+            <div id="column-quizzes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- ডাইনামিক কার্ড এখানে বসবে -->
+            </div>
+        </section>
+
+        <!-- সেকশন ২: বড় কুইজ ও রিভিশন (২০টি করে ও সম্পূর্ণ ৪৬টি) -->
+        <section class="mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-3 mb-6 gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">ধাপ ২ • মেগা টেস্ট</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">বড় কুইজ ও রিভিশন (Milestone Quizzes)</h2>
+                </div>
+                <p class="text-sm text-slate-500">একাধিক সারি একসাথে মিলিয়ে নিজেকে যাচাই করুন</p>
+            </div>
+
+            <!-- মাইলস্টোন কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে) -->
+            <div id="milestone-quizzes-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- ডাইনামিক কার্ড এখানে বসবে -->
+            </div>
+        </section>
+
+        <!-- সেকশন ৩: কাস্টম স্লট (ভবিষ্যতে নতুন কুইজ যোগ করার জায়গা) -->
+        <section class="mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-3 mb-6 gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">ধাপ ৩ • কাস্টম ও নতুন পাঠ</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">অতিরিক্ত ও কাস্টম কুইজ স্লট (Custom Slots)</h2>
+                </div>
+                <p class="text-sm text-slate-500">নিজের পছন্দমতো অক্ষর বা নতুন পাঠের কুইজ</p>
+            </div>
+
+            <!-- কাস্টম স্লট গ্রিড -->
+            <div id="custom-quizzes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- কোডে যোগ করা কাস্টম স্লট এবং '+ Add Custom Slot' বাটন এখানে থাকবে -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         ৩. ইন্টারঅ্যাক্টিভ কুইজ ইঞ্জিন ভিউ (পরীক্ষা চলাকালীন স্ক্রিন)
+    ====================================================================== -->
+    <section id="quiz-view" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+        
+        <!-- টপ নেভিগেশন বার -->
+        <div class="flex items-center justify-between mb-4">
+            <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-rose-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm transition-colors">
+                <span>←</span> সব কুইজে ফিরে যান
+            </button>
+            <span id="active-quiz-badge" class="text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl">
+                কুইজের নাম
+            </span>
+        </div>
+
+        <!-- কুইজ কার্ড বক্স -->
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden animate-pop">
+            
+            <!-- ১. প্রশ্ন চলার স্ক্রিন -->
+            <div id="quiz-active-area" class="p-5 sm:p-8">
+                
+                <!-- প্রোগ্রেস ও স্কোর -->
+                <div class="flex justify-between items-center text-sm font-bold text-slate-600 mb-2">
+                    <span id="progress-text" aria-live="polite" class="bg-slate-100 px-3 py-1 rounded-lg">প্রশ্ন: ১ / ৫</span>
+                    <span id="score-text" aria-live="polite" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg">স্কোর: ০</span>
+                </div>
+
+                <!-- প্রোগ্রেস বার -->
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5">
+                    <div id="progress-bar" class="bg-gradient-to-r from-indigo-600 to-rose-600 h-full transition-all duration-300 rounded-full" style="width: 10%;"></div>
+                </div>
+
+                <!-- মোড সুইচার (MCQ vs Typing) -->
+                <div class="flex justify-center mb-6">
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="mode-mc-btn" onclick="setQuizMode('mc')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm">
+                            অপশন বাছাই (MCQ)
+                        </button>
+                        <button id="mode-type-btn" onclick="setQuizMode('type')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                            টাইপ করে উত্তর
+                        </button>
+                    </div>
+                </div>
+
+                <!-- হিরাগানা অক্ষর ডিসপ্লে -->
+                <div class="flex flex-col items-center justify-center my-3">
+                    <p class="text-slate-500 text-xs sm:text-sm font-medium mb-2.5">এই হিরাগানা অক্ষরটির সঠিক উচ্চারণ (Romaji) কী?</p>
+                    <div id="char-card" class="w-36 h-36 sm:w-44 sm:h-44 bg-gradient-to-b from-slate-50 to-indigo-50/60 border-2 border-indigo-100 rounded-3xl flex items-center justify-center shadow-inner">
+                        <span id="hiragana-display" class="jp-char text-7xl sm:text-8xl font-bold text-slate-900 select-none">あ</span>
+                    </div>
+                </div>
+
+                <!-- ফিডব্যাক মেসেজ -->
+                <div class="min-h-[3.25rem] flex items-center justify-center my-3 text-center">
+                    <p id="feedback-text" role="status" aria-live="polite" aria-atomic="true" class="hidden text-sm sm:text-base font-bold px-4 py-2 rounded-xl"></p>
+                </div>
+
+                <!-- ইনপুট মোড ১: ৪টি অপশন (MCQ) -->
+                <div id="mc-options-grid" class="grid grid-cols-2 gap-3 sm:gap-4 mt-2">
+                    <!-- বাটনগুলো জাভাস্ক্রিপ্ট দিয়ে তৈরি হবে -->
+                </div>
+
+                <!-- ইনপুট মোড ২: টাইপিং ফর্ম -->
+                <form id="typing-form" onsubmit="handleTypingSubmit(event)" class="hidden mt-2">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input 
+                            type="text" 
+                            id="romaji-input" 
+                            autocomplete="off" 
+                            autocapitalize="none" 
+                            spellcheck="false"
+                            placeholder="উচ্চারণ লিখুন (যেমন: ka, shi, tsu)" 
+                            class="romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-500 transition-colors"
+                        >
+                        <button 
+                            type="submit" 
+                            id="typing-submit-btn"
+                            class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-6 py-3.5 rounded-2xl transition-all shadow-md"
+                        >
+                            জমা দিন
+                        </button>
+                    </div>
+                </form>
+
+                <!-- পরবর্তী প্রশ্ন বাটন -->
+                <div class="mt-6">
+                    <button 
+                        id="next-question-btn" 
+                        onclick="goToNextQuestion()" 
+                        class="hidden w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all text-base"
+                    >
+                        পরবর্তী অক্ষর →
+                    </button>
+                </div>
+            </div>
+
+            <!-- ২. ফলাফল স্ক্রিন -->
+            <div id="quiz-result-area" class="hidden p-6 sm:p-8 text-center animate-pop">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-rose-50 text-rose-600 border border-rose-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl sm:text-4xl shadow-sm">
+                    🎯
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">পরীক্ষা সম্পন্ন হয়েছে!</h2>
+                <p id="result-remark" class="text-slate-600 mt-1 text-sm sm:text-base">চমৎকার অনুশীলন!</p>
+
+                <!-- স্কোর কার্ড -->
+                <div class="grid grid-cols-2 gap-4 my-6">
+                    <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">প্রাপ্ত স্কোর</p>
+                        <p id="final-score-text" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">৫ / ৫</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">সঠিকতার হার</p>
+                        <p id="final-accuracy-text" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">১০০%</p>
+                    </div>
+                </div>
+
+                <!-- ভুল হওয়া অক্ষরগুলোর রিভিউ -->
+                <div id="missed-chars-box" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 sm:p-5 mb-6">
+                    <h3 class="font-bold text-rose-800 text-sm sm:text-base mb-3">
+                        ⚠️ যে অক্ষরগুলো ভুল হয়েছে (আবার দেখে নিন):
+                    </h3>
+                    <div id="missed-chars-list" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                        <!-- ভুল অক্ষরগুলো এখানে দেখানো হবে -->
+                    </div>
+                </div>
+
+                <!-- ১০০% সঠিক হলে অভিনন্দন বার্তা -->
+                <div id="perfect-score-box" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-4 mb-6 text-sm sm:text-base font-semibold">
+                    🌟 অসাধারণ! এই কুইজের সবকটি অক্ষরের সঠিক উত্তর দিয়েছেন!
+                </div>
+
+                <!-- অ্যাকশন বাটনসমূহ -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button 
+                        onclick="restartCurrentQuiz()" 
+                        class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-2xl shadow-md shadow-indigo-200 transition-all"
+                    >
+                        🔄 আবার পরীক্ষা দিন
+                    </button>
+                    <button 
+                        onclick="backToDashboard()" 
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold py-3.5 px-5 rounded-2xl transition-all"
+                    >
+                        🏠 সব কুইজে ফিরে যান
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         ৪. কাস্টম কুইজ স্লট তৈরি করার মোডাল (ব্রাউজার থেকে দ্রুত যোগ করার জন্য)
+    ====================================================================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="custom-modal-title" class="text-xl font-bold text-slate-900">নতুন কাস্টম কুইজ স্লট</h3>
+                <button type="button" onclick="closeCustomModal()" aria-label="Close dialog" class="text-slate-400 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg text-2xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mb-4" data-i18n="customModalDescription">Select the characters you want to practise and create a custom quiz slot.</p>
+            <form onsubmit="saveCustomSlotFromUI(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">কুইজের শিরোনাম</label>
+                    <input type="text" id="custom-slot-title" required placeholder="যেমন: আমার কঠিন অক্ষরগুলো" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">সারি বাছাই করুন (একাধিক বাছাই করা যাবে)</label>
+                    <div id="custom-row-checkboxes" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm">
+                        <!-- চেকবক্সগুলো জাভাস্ক্রিপ্ট দিয়ে লোড হবে -->
+                    </div>
+                </div>
+                    <p id="custom-slot-error" class="hidden text-sm font-semibold text-rose-600" role="alert" aria-live="assertive"></p>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeCustomModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">বাতিল</button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">স্লট তৈরি করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ফুটার -->
+    <footer class="mt-auto py-6 text-center text-xs sm:text-sm text-slate-400 border-t border-slate-200/60 bg-white/50">
+        <p class="font-semibold text-slate-600">© Copyright Language Server 2026</p>
+        <p class="mt-0.5">সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন</p>
+    </footer>
+
+    <!-- =====================================================================
+         ৫. জাভাস্ক্রিপ্ট ডেটা ও কুইজ ইঞ্জিন
+    ====================================================================== -->
+    <script>
+        // Shared interface preferences with hiragana_learn.html.
+        const QUIZ_UI = {
+          bn: {interfaceLanguage:'ওয়েবসাইটের ভাষা', pageSubtitle:'হিরাগানা (ひらがな) অনুশীলন ও ইন্টারঅ্যাক্টিভ কুইজ পোর্টাল', themeLight:'☀️ হালকা', themeDark:'🌙 অন্ধকার', customModalDescription:'আপনি যে অক্ষরগুলো অনুশীলন করতে চান সেগুলো বেছে নিয়ে কাস্টম কুইজ স্লট তৈরি করুন।'},
+          en: {interfaceLanguage:'Interface language', pageSubtitle:'Hiragana (ひらがな) practice and interactive quiz portal', themeLight:'☀️ Light', themeDark:'🌙 Dark', customModalDescription:'Select the characters you want to practise and create a custom quiz slot.'},
+          ja: {interfaceLanguage:'表示言語', pageSubtitle:'ひらがな練習・インタラクティブクイズ', themeLight:'☀️ ライト', themeDark:'🌙 ダーク', customModalDescription:'練習したい文字を選んで、カスタムクイズを作成できます。'}
+        };
+        let currentInterfaceLanguage = 'en';
+        const QUIZ_TRANSLATIONS = {
+          en: {
+            'স্পেশাল স্লট':'SPECIAL SLOT',
+            'প্রথম ২৫টি অক্ষর (あ - の)':'First 25 characters (あ–の)',
+            'প্রথম ৫টি কলামের সম্মিলিত অনুশীলন':'Practice the first five rows together',
+            'あ〜お থেকে な〜の পর্যন্ত ২৫টি অক্ষর':'あ〜お · か〜こ · さ〜そ · た〜と · な〜の',
+            'হিরাগানা (ひらがな) অনুশীলন ও ইন্টারঅ্যাক্টিভ কুইজ পোর্টাল':'Hiragana (ひらがな) practice and interactive quiz portal',
+            'ধাপ ১ • সারি ভিত্তিক':'STEP 1 • ROW BY ROW','প্রতিটি সারির আলাদা কুইজ (Row-by-Row)':'Individual row quizzes (Row-by-Row)','যেকোনো একটি সারিতে ক্লিক করে পরীক্ষা শুরু করুন':'Choose any row to start the quiz',
+            'ধাপ ২ • মেগা টেস্ট':'STEP 2 • MEGA TEST','বড় কুইজ ও রিভিশন (Milestone Quizzes)':'Milestone quizzes and revision','একাধিক সারি একসাথে মিলিয়ে নিজেকে যাচাই করুন':'Test yourself with multiple rows together',
+            'ধাপ ৩ • কাস্টম ও নতুন পাঠ':'STEP 3 • CUSTOM & NEW LESSONS','অতিরিক্ত ও কাস্টম কুইজ স্লট (Custom Slots)':'Additional and custom quiz slots','নিজের পছন্দমতো অক্ষর বা নতুন পাঠের কুইজ':'Create quizzes with your chosen characters or lessons',
+            'সব কুইজে ফিরে যান':'Back to all quizzes','কুইজের নাম':'Quiz title','অপশন বাছাই (MCQ)':'Choose an option (MCQ)','টাইপ করে উত্তর':'Type your answer','এই হিরাগানা অক্ষরটির সঠিক উচ্চারণ (Romaji) কী?':'What is the correct pronunciation (Romaji) of this Hiragana character?',
+            'উচ্চারণ লিখুন (যেমন: ka, shi, tsu)':'Enter pronunciation (e.g. ka, shi, tsu)','জমা দিন':'Submit','পরবর্তী অক্ষর →':'Next character →','ফলাফল দেখুন →':'View results →','পরীক্ষা সম্পন্ন হয়েছে!':'Quiz completed!','চমৎকার অনুশীলন!':'Great practice!',
+            'প্রাপ্ত স্কোর':'Score','সঠিকতার হার':'Accuracy','⚠️ যে অক্ষরগুলো ভুল হয়েছে (আবার দেখে নিন):':'⚠️ Characters answered incorrectly (review them):','🌟 অসাধারণ! এই কুইজের সবকটি অক্ষরের সঠিক উত্তর দিয়েছেন!':'🌟 Excellent! You answered every character correctly!',
+            '🔄 আবার পরীক্ষা দিন':'🔄 Try again','🏠 সব কুইজে ফিরে যান':'🏠 Back to all quizzes','নতুন কাস্টম কুইজ স্লট':'New custom quiz slot','মোডাল বন্ধ করুন':'Close dialog',
+            'আপনি যে অক্ষরগুলো অনুশীলন করতে চান সেগুলো নিচে বাছাই করে তাৎক্ষণিক কুইজ স্লট তৈরি করতে পারেন (অথবা এইচটিএমএল কোডের':'Select the characters you want to practise below to create a quiz slot (or add them permanently to the HTML code:',
+            'কুইজের শিরোনাম':'Quiz title','যেমন: আমার কঠিন অক্ষরগুলো':'e.g. Characters I find difficult','সারি বাছাই করুন (একাধিক বাছাই করা যাবে)':'Choose rows (you can select multiple)','বাতিল':'Cancel','স্লট তৈরি করুন':'Create slot',
+            'সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন':'Learn Japanese in a simple and enjoyable way','কুইজের একটি শিরোনাম লিখুন।':'Enter a quiz title.','কমপক্ষে একটি সারি নির্বাচন করুন।':'Select at least one row.',
+            'সঠিক উত্তর! 🎉':'Correct! 🎉','ভুল হয়েছে! সঠিক উচ্চারণ: ':'Incorrect! Correct pronunciation: ','নিখুঁত ফলাফল! আপনি সবকটি অক্ষর আয়ত্ত করেছেন।':'Perfect! You have mastered every character.','দারুণ হয়েছে! আর একটু অনুশীলন করলেই শতভাগ নিখুঁত হবে।':'Great work! A little more practice will get you to 100%.','ভালো চেষ্টা! ভুল হওয়া অক্ষরগুলো নিচে থেকে দেখে নিন।':'Good effort! Review the characters you missed below.','চিন্তা করবেন না! বারবার কুইজ দিলে অক্ষরগুলো সহজেই মনে থাকবে।':'Keep practising; repeated quizzes will help you remember the characters.',
+            'সেকশন ১: প্রতিটি সারির আলাদা কুইজ':'Section 1: Row-by-row quizzes','সেকশন ২: বড় কুইজ ও রিভিশন (২০টি করে ও সম্পূর্ণ ৪৬টি)':'Section 2: Milestone quizzes and revision','সেকশন ৩: কাস্টম স্লট (ভবিষ্যতে নতুন কুইজ যোগ করার জায়গা)':'Section 3: Custom quiz slots','সারি কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে)':'Row quiz cards load here','ডাইনামিক কার্ড এখানে বসবে':'Cards will appear here','মাইলস্টোন কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে)':'Milestone quiz cards load here','কাস্টম স্লট গ্রিড':'Custom quiz slots',"কোডে যোগ করা কাস্টম স্লট এবং '+ Add Custom Slot' বাটন এখানে থাকবে":'Custom quiz slots and the Add Custom Slot control appear here','টপ নেভিগেশন বার':'Top navigation bar','কুইজ কার্ড বক্স':'Quiz card','১. প্রশ্ন চলার স্ক্রিন':'1. Question screen','প্রোগ্রেস ও স্কোর':'Progress and score','প্রশ্ন: ':'Question: ','স্কোর: ':'Score: ','প্রোগ্রেস বার':'Progress bar','মোড সুইচার (MCQ vs Typing)':'Answer mode (MCQ or typing)','হিরাগানা অক্ষর ডিসপ্লে':'Hiragana character display','ফিডব্যাক মেসেজ':'Feedback','ইনপুট মোড ১: ৪টি অপশন (MCQ)':'Answer mode 1: Multiple choice','বাটনগুলো জাভাস্ক্রিপ্ট দিয়ে তৈরি হবে':'Answer options appear here','ইনপুট মোড ২: টাইপিং ফর্ম':'Answer mode 2: Typing','পরবর্তী প্রশ্ন বাটন':'Next question','২. ফলাফল স্ক্রিন':'2. Results screen','স্কোর কার্ড':'Score card','ভুল হওয়া অক্ষরগুলোর রিভিউ':'Review missed characters','ভুল অক্ষরগুলো এখানে দেখানো হবে':'Missed characters appear here','১০০% সঠিক হলে অভিনন্দন বার্তা':'Perfect-score message','অ্যাকশন বাটনসমূহ':'Actions','লিস্টে স্থায়ীভাবে যোগ করতে পারেন)।':'You can also add them permanently to the list).','চেকবক্সগুলো জাভাস্ক্রিপ্ট দিয়ে লোড হবে':'Row options load here','ফুটার':'Footer','জাপানি হিনোমারু ও হিরাগানা ব্যাজ':'Japanese flag and Hiragana badge','নতুন কুইজ স্লট তৈরি করুন':'Create a custom quiz','পছন্দমতো সারি বাছাই করে স্লট বানান':'Choose rows to build your own quiz','শুরু করুন →':'Start →','কাস্টম কুইজ':'Custom quiz','সারি ১':'Row 1','সারি ২':'Row 2','সারি ৩':'Row 3','সারি ৪':'Row 4','সারি ৫':'Row 5','সারি ৬':'Row 6','সারি ৭':'Row 7','সারি ৮':'Row 8','সারি ৯':'Row 9','সারি ১০':'Row 10','প্রথম ৫টি স্বরবর্ণ অক্ষর':'The first five vowel characters','পরের ৫টি অক্ষর (Ka-কলাম)':'The next five characters (Ka row)','পরের ৫টি অক্ষর (Sa-কলাম)':'The next five characters (Sa row)','পরের ৫টি অক্ষর (Ta-কলাম)':'The next five characters (Ta row)','পরের ৫টি অক্ষর (Na-কলাম)':'The next five characters (Na row)','পরের ৫টি অক্ষর (Ha-কলাম)':'The next five characters (Ha row)','পরের ৫টি অক্ষর (Ma-কলাম)':'The next five characters (Ma row)','Ya-কলামের ৩টি অক্ষর':'Three characters in the Ya row','Ra-কলামের ৫টি অক্ষর':'Five characters in the Ra row','শেষ ৩টি অক্ষর (Wa, Wo, N)':'The final three characters (Wa, Wo, N)','মেগা কুইজ ১':'Mega quiz 1','মেগা কুইজ ২':'Mega quiz 2','ফাইনাল চ্যালেঞ্জ':'Final challenge','প্রথম ২০টি অক্ষর (あ - と)':'First 20 characters (あ - と)','পরের ২৩টি অক্ষর (な - ろ)':'Next 23 characters (な - ろ)','সারি ১ থেকে ৪ পর্যন্ত এলোমেলো পরীক্ষা':'Random quiz from rows 1–4','সারি ৫ থেকে ৯ পর্যন্ত (な থেকে ろ পর্যন্ত)':'Rows 5–9 (な to ろ)','সম্পূর্ণ ৪৬টি হিরাগানা অক্ষর':'All 46 Hiragana characters','সবগুলো কলামের (あ থেকে ん) চূড়ান্ত পরীক্ষা':'Final test covering every row (あ to ん)'
+          },
+          ja: {
+            'স্পেশাল স্লট':'特別スロット',
+            'প্রথম ২৫টি অক্ষর (あ - の)':'最初の25文字（あ〜の）',
+            'প্রথম ৫টি কলামের সম্মিলিত অনুশীলন':'最初の5行をまとめて練習',
+            'あ〜お থেকে な〜の পর্যন্ত ২৫টি অক্ষর':'あ〜お · か〜こ · さ〜そ · た〜と · な〜の',
+            'হিরাগানা (ひらがな) অনুশীলন ও ইন্টারঅ্যাক্টিভ কুইজ পোর্টাল':'ひらがな練習・インタラクティブクイズ',
+            'ধাপ ১ • সারি ভিত্তিক':'ステップ1 • 行ごと','প্রতিটি সারির আলাদা কুইজ (Row-by-Row)':'行ごとのクイズ','যেকোনো একটি সারিতে ক্লিক করে পরীক্ষা শুরু করুন':'行を選んでクイズを始めましょう',
+            'ধাপ ২ • মেগা টেস্ট':'ステップ2 • 総合テスト','বড় কুইজ ও রিভিশন (Milestone Quizzes)':'総合クイズ・復習','একাধিক সারি একসাথে মিলিয়ে নিজেকে যাচাই করুন':'複数の行をまとめて確認しましょう',
+            'ধাপ ৩ • কাস্টম ও নতুন পাঠ':'ステップ3 • カスタム','অতিরিক্ত ও কাস্টম কুইজ স্লট (Custom Slots)':'追加・カスタムクイズ','নিজের পছন্দমতো অক্ষর বা নতুন পাঠের কুইজ':'好きな文字やレッスンでクイズを作成',
+            'সব কুইজে ফিরে যান':'クイズ一覧に戻る','কুইজের নাম':'クイズ名','অপশন বাছাই (MCQ)':'選択式 (MCQ)','টাইপ করে উত্তর':'入力式','এই হিরাগানা অক্ষরটির সঠিক উচ্চারণ (Romaji) কী?':'このひらがなの正しいローマ字は？',
+            'উচ্চারণ লিখুন (যেমন: ka, shi, tsu)':'発音を入力 (例: ka, shi, tsu)','জমা দিন':'送信','পরবর্তী অক্ষর →':'次の文字 →','ফলাফল দেখুন →':'結果を見る →','পরীক্ষা সম্পন্ন হয়েছে!':'クイズ完了！','চমৎকার অনুশীলন!':'よく練習できました！',
+            'প্রাপ্ত স্কোর':'スコア','সঠিকতার হার':'正答率','⚠️ যে অক্ষরগুলো ভুল হয়েছে (আবার দেখে নিন):':'⚠️ 間違えた文字（復習しましょう）','🌟 অসাধারণ! এই কুইজের সবকটি অক্ষরের সঠিক উত্তর দিয়েছেন!':'🌟 すばらしい！全問正解です！',
+            '🔄 আবার পরীক্ষা দিন':'🔄 もう一度挑戦','🏠 সব কুইজে ফিরে যান':'🏠 クイズ一覧に戻る','নতুন কাস্টম কুইজ স্লট':'カスタムクイズを作成','মোডাল বন্ধ করুন':'ダイアログを閉じる',
+            'কুইজের শিরোনাম':'クイズ名','যেমন: আমার কঠিন অক্ষরগুলো':'例：苦手な文字','সারি বাছাই করুন (একাধিক বাছাই করা যাবে)':'行を選択（複数選択可）','বাতিল':'キャンセル','স্লট তৈরি করুন':'作成',
+            'সহজ ও আনন্দময় উপায়ে জাপানি ভাষা শিখুন':'楽しく簡単に日本語を学びましょう','কুইজের একটি শিরোনাম লিখুন।':'クイズ名を入力してください。','কমপক্ষে একটি সারি নির্বাচন করুন।':'少なくとも1行を選択してください。',
+            'সঠিক উত্তর! 🎉':'正解！🎉','ভুল হয়েছে! সঠিক উচ্চারণ: ':'不正解！正しい読み方： ','নিখুঁত ফলাফল! আপনি সবকটি অক্ষর আয়ত্ত করেছেন।':'完璧です！すべての文字を習得しました。','দারুণ হয়েছে! আর একটু অনুশীলন করলেই শতভাগ নিখুঁত হবে।':'よくできました！もう少し練習すれば満点です。','ভালো চেষ্টা! ভুল হওয়া অক্ষরগুলো নিচে থেকে দেখে নিন।':'よく頑張りました！間違えた文字を復習しましょう。','চিন্তা করবেন না! বারবার কুইজ দিলে অক্ষরগুলো সহজেই মনে থাকবে।':'繰り返し練習すると文字を覚えやすくなります。',
+            'সেকশন ১: প্রতিটি সারির আলাদা কুইজ':'セクション1：行ごとのクイズ','সেকশন ২: বড় কুইজ ও রিভিশন (২০টি করে ও সম্পূর্ণ ৪৬টি)':'セクション2：総合クイズと復習','সেকশন ৩: কাস্টম স্লট (ভবিষ্যতে নতুন কুইজ যোগ করার জায়গা)':'セクション3：カスタムクイズ','সারি কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে)':'行クイズカードをここに表示','ডাইনামিক কার্ড এখানে বসবে':'カードをここに表示','মাইলস্টোন কার্ড গ্রিড (জাভাস্ক্রিপ্ট থেকে লোড হবে)':'総合クイズカードをここに表示','কাস্টম স্লট গ্রিড':'カスタムクイズ一覧',"কোডে যোগ করা কাস্টম স্লট এবং '+ Add Custom Slot' বাটন এখানে থাকবে":'カスタムクイズと追加ボタンをここに表示','টপ নেভিগেশন বার':'上部ナビゲーション','কুইজ কার্ড বক্স':'クイズカード','১. প্রশ্ন চলার স্ক্রিন':'1. 問題画面','প্রোগ্রেস ও স্কোর':'進捗とスコア','প্রশ্ন: ':'問題: ','স্কোর: ':'スコア: ','প্রোগ্রেস বার':'進捗バー','মোড সুইচার (MCQ vs Typing)':'回答方法（選択式・入力式）','হিরাগানা অক্ষর ডিসপ্লে':'ひらがな表示','ফিডব্যাক মেসেজ':'フィードバック','ইনপুট মোড ১: ৪টি অপশন (MCQ)':'回答方法1：選択式','বাটনগুলো জাভাস্ক্রিপ্ট দিয়ে তৈরি হবে':'選択肢をここに表示','ইনপুট মোড ২: টাইপিং ফর্ম':'回答方法2：入力式','পরবর্তী প্রশ্ন বাটন':'次の問題','২. ফলাফল স্ক্রিন':'2. 結果画面','স্কোর কার্ড':'スコアカード','ভুল হওয়া অক্ষরগুলোর রিভিউ':'間違えた文字の復習','ভুল অক্ষরগুলো এখানে দেখানো হবে':'間違えた文字をここに表示','১০০% সঠিক হলে অভিনন্দন বার্তা':'満点メッセージ','অ্যাকশন বাটনসমূহ':'操作','লিস্টে স্থায়ীভাবে যোগ করতে পারেন)।':'リストに追加することもできます）。','চেকবক্সগুলো জাভাস্ক্রিপ্ট দিয়ে লোড হবে':'行の選択肢をここに表示','ফুটার':'フッター','জাপানি হিনোমারু ও হিরাগানা ব্যাজ':'日本の旗とひらがなバッジ','নতুন কুইজ স্লট তৈরি করুন':'カスタムクイズを作成','পছন্দমতো সারি বাছাই করে স্লট বানান':'行を選んでクイズを作成','শুরু করুন →':'開始 →','কাস্টম কুইজ':'カスタムクイズ','সারি ১':'第1行','সারি ২':'第2行','সারি ৩':'第3行','সারি ৪':'第4行','সারি ৫':'第5行','সারি ৬':'第6行','সারি ৭':'第7行','সারি ৮':'第8行','সারি ৯':'第9行','সারি ১০':'第10行','প্রথম ৫টি স্বরবর্ণ অক্ষর':'最初の5つの母音','পরের ৫টি অক্ষর (Ka-কলাম)':'次の5文字（か行）','পরের ৫টি অক্ষর (Sa-কলাম)':'次の5文字（さ行）','পরের ৫টি অক্ষর (Ta-কলাম)':'次の5文字（た行）','পরের ৫টি অক্ষর (Na-কলাম)':'次の5文字（な行）','পরের ৫টি অক্ষর (Ha-কলাম)':'次の5文字（は行）','পরের ৫টি অক্ষর (Ma-কলাম)':'次の5文字（ま行）','Ya-কলামের ৩টি অক্ষর':'や行の3文字','Ra-কলামের ৫টি অক্ষর':'ら行の5文字','শেষ ৩টি অক্ষর (Wa, Wo, N)':'最後の3文字（わ、を、ん）','মেগা কুইজ ১':'総合クイズ1','মেগা কুইজ ২':'総合クイズ2','ফাইনাল চ্যালেঞ্জ':'最終チャレンジ','প্রথম ২০টি অক্ষর (あ - と)':'最初の20文字（あ〜と）','পরের ২৩টি অক্ষর (な - ろ)':'次の23文字（な〜ろ）','সারি ১ থেকে ৪ পর্যন্ত এলোমেলো পরীক্ষা':'第1〜4行のランダムテスト','সারি ৫ থেকে ৯ পর্যন্ত (な থেকে ろ পর্যন্ত)':'第5〜9行（な〜ろ）','সম্পূর্ণ ৪৬টি হিরাগানা অক্ষর':'ひらがな46文字すべて','সবগুলো কলামের (あ থেকে ん) চূড়ান্ত পরীক্ষা':'全行の最終テスト（あ〜ん）'
+          }
+        };
+        function quizTranslateText(text) {
+          const map = QUIZ_TRANSLATIONS[currentInterfaceLanguage] || {};
+          const trimmed = text.trim();
+          if (currentInterfaceLanguage === 'bn') {
+            // Restore canonical Bengali text when switching back from another UI language.
+            for (const language of ['en','ja']) {
+              for (const [bn, translated] of Object.entries(QUIZ_TRANSLATIONS[language] || {})) {
+                if (trimmed === translated) return text.replace(trimmed, bn);
+                if (bn.endsWith(' ') && trimmed.startsWith(translated)) return text.replace(translated, bn);
+              }
+            }
+            return text;
+          }
+          if (map[trimmed]) return text.replace(trimmed, map[trimmed]);
+          for (const [bn, translated] of Object.entries(map)) {
+            if (bn.endsWith(' ') && trimmed.startsWith(bn)) return text.replace(bn, translated);
+          }
+          return text;
+        }
+        function applyQuizLanguage() {
+          document.documentElement.lang = currentInterfaceLanguage;
+          document.documentElement.dir = 'ltr';
+          document.title = currentInterfaceLanguage === 'bn' ? 'হিরাগানা কুইজ পোর্টাল' : currentInterfaceLanguage === 'ja' ? 'ひらがなクイズポータル' : 'Hiragana Quiz Portal';
+          const selector = document.getElementById('interface-language'); if (selector) selector.value = currentInterfaceLanguage;
+          document.querySelectorAll('[data-i18n]').forEach(el => { const key=el.dataset.i18n; const value=(QUIZ_UI[currentInterfaceLanguage]||QUIZ_UI.en)[key]||QUIZ_UI.en[key]; if(el.textContent!==value) el.textContent=value; });
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+          nodes.forEach(node => { if (!node.parentElement.closest('script,style,option')) { const translated=quizTranslateText(node.nodeValue); if(translated!==node.nodeValue) node.nodeValue=translated; } });
+          const input=document.getElementById('romaji-input'); if(input) input.placeholder=currentInterfaceLanguage==='bn'?'উচ্চারণ লিখুন (যেমন: ka, shi, tsu)':currentInterfaceLanguage==='ja'?'発音を入力 (例: ka, shi, tsu)':'Enter pronunciation (e.g. ka, shi, tsu)';
+          const closeCustom=document.querySelector('#custom-modal [aria-label]'); if(closeCustom) closeCustom.setAttribute('aria-label', currentInterfaceLanguage==='bn'?'মোডাল বন্ধ করুন':currentInterfaceLanguage==='ja'?'ダイアログを閉じる':'Close dialog');
+          const title=document.getElementById('custom-slot-title'); if(title) title.placeholder=currentInterfaceLanguage==='bn'?'যেমন: আমার কঠিন অক্ষরগুলো':currentInterfaceLanguage==='ja'?'例：苦手な文字':'e.g. Characters I find difficult';
+          const langBtn=document.getElementById('interface-language'); if(langBtn) langBtn.setAttribute('aria-label', QUIZ_UI[currentInterfaceLanguage].interfaceLanguage);
+          const themeBtn=document.getElementById('theme-toggle'); if(themeBtn){ themeBtn.setAttribute('aria-label', currentInterfaceLanguage==='bn'?'থিম পরিবর্তন করুন':currentInterfaceLanguage==='ja'?'テーマを切り替える':'Toggle theme'); const value=document.documentElement.classList.contains('dark')?QUIZ_UI[currentInterfaceLanguage].themeLight:QUIZ_UI[currentInterfaceLanguage].themeDark; if(themeBtn.textContent!==value) themeBtn.textContent=value; }
+        }
+        function changeInterfaceLanguage(lang) {
+          if (!QUIZ_UI[lang]) lang='en';
+          // First return visible text to its canonical Bengali source, then apply the new language.
+          currentInterfaceLanguage='bn';
+          const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[];
+          while(walker.nextNode()) nodes.push(walker.currentNode);
+          nodes.forEach(node=>{ if(!node.parentElement.closest('script,style,option')) { const original=quizTranslateText(node.nodeValue); if(original!==node.nodeValue) node.nodeValue=original; } });
+          currentInterfaceLanguage=lang;
+          try { localStorage.setItem('ls-interface-language',lang); } catch(e) {}
+          applyQuizLanguage();
+          if (typeof renderDashboard === 'function') renderDashboard();
+        }
+        function applyTheme(theme) {
+          const dark=theme==='dark'; document.documentElement.classList.toggle('dark',dark);
+          const btn=document.getElementById('theme-toggle'); if(btn){btn.setAttribute('aria-label', currentInterfaceLanguage==='bn'?'থিম পরিবর্তন করুন':currentInterfaceLanguage==='ja'?'テーマを切り替える':'Toggle theme');btn.textContent=dark?QUIZ_UI[currentInterfaceLanguage].themeLight:QUIZ_UI[currentInterfaceLanguage].themeDark;btn.setAttribute('aria-pressed',String(dark));}
+        }
+        function toggleTheme() {
+          const next=document.documentElement.classList.contains('dark')?'light':'dark';
+          try { localStorage.setItem('hiragana-theme',next); } catch(e) {}
+          applyTheme(next);
+        }
+        function initSharedPreferences() {
+          let lang='en', theme=null;
+          try { lang=localStorage.getItem('ls-interface-language')||'en'; theme=localStorage.getItem('hiragana-theme'); } catch(e) {}
+          if(!QUIZ_UI[lang]) lang='en'; currentInterfaceLanguage=lang;
+          if(!theme) theme='light';
+          applyTheme(theme); applyQuizLanguage();
+          // Keep this page in sync if the Learn page changes preferences in another open tab.
+          window.addEventListener('storage', e => {
+            if(e.key==='ls-interface-language' && QUIZ_UI[e.newValue]) { changeInterfaceLanguage(e.newValue); }
+            if(e.key==='hiragana-theme' && ['dark','light'].includes(e.newValue)) applyTheme(e.newValue);
+          });
+        }
+
+        /**
+         * ===================================================================
+         * ধাপ ক: হিরাগানা মূল ডেটাসেট (৪৬টি অক্ষর কলাম অনুযায়ী সাজানো)
+         * ===================================================================
+         */
+        
+    const HIRAGANA_ROWS = {
+            row1: [
+                { char: 'あ', romaji: 'a' }, { char: 'い', romaji: 'i' }, { char: 'う', romaji: 'u' }, { char: 'え', romaji: 'e' }, { char: 'お', romaji: 'o' }
+            ],
+            row2: [
+                { char: 'か', romaji: 'ka' }, { char: 'き', romaji: 'ki' }, { char: 'く', romaji: 'ku' }, { char: 'け', romaji: 'ke' }, { char: 'こ', romaji: 'ko' }
+            ],
+            row3: [
+                { char: 'さ', romaji: 'sa' }, { char: 'し', romaji: 'shi' }, { char: 'す', romaji: 'su' }, { char: 'せ', romaji: 'se' }, { char: 'そ', romaji: 'so' }
+            ],
+            row4: [
+                { char: 'た', romaji: 'ta' }, { char: 'ち', romaji: 'chi' }, { char: 'つ', romaji: 'tsu' }, { char: 'て', romaji: 'te' }, { char: 'と', romaji: 'to' }
+            ],
+            row5: [
+                { char: 'な', romaji: 'na' }, { char: 'に', romaji: 'ni' }, { char: 'ぬ', romaji: 'nu' }, { char: 'ね', romaji: 'ne' }, { char: 'の', romaji: 'no' }
+            ],
+            row6: [
+                { char: 'は', romaji: 'ha' }, { char: 'ひ', romaji: 'hi' }, { char: 'ふ', romaji: 'fu' }, { char: 'へ', romaji: 'he' }, { char: 'ほ', romaji: 'ho' }
+            ],
+            row7: [
+                { char: 'ま', romaji: 'ma' }, { char: 'み', romaji: 'mi' }, { char: 'む', romaji: 'mu' }, { char: 'め', romaji: 'me' }, { char: 'も', romaji: 'mo' }
+            ],
+            row8: [
+                { char: 'や', romaji: 'ya' }, { char: 'ゆ', romaji: 'yu' }, { char: 'よ', romaji: 'yo' }
+            ],
+            row9: [
+                { char: 'ら', romaji: 'ra' }, { char: 'り', romaji: 'ri' }, { char: 'る', romaji: 'ru' }, { char: 'れ', romaji: 're' }, { char: 'ろ', romaji: 'ro' }
+            ],
+            row10: [
+                { char: 'わ', romaji: 'wa' }, { char: 'を', romaji: 'wo' }, { char: 'ん', romaji: 'n' }
+            ]
+        };
+
+        // সব ৪৬টি অক্ষরের সম্মিলিত তালিকা
+        const ALL_46_CHARS = [
+            ...HIRAGANA_ROWS.row1, ...HIRAGANA_ROWS.row2, ...HIRAGANA_ROWS.row3, ...HIRAGANA_ROWS.row4, ...HIRAGANA_ROWS.row5,
+            ...HIRAGANA_ROWS.row6, ...HIRAGANA_ROWS.row7, ...HIRAGANA_ROWS.row8, ...HIRAGANA_ROWS.row9, ...HIRAGANA_ROWS.row10
+        ];
+
+        /**
+         * ===================================================================
+         * ধাপ খ: মডুলার কুইজ স্লট কনফিগারেশন (QUIZ_SLOTS)
+         * 
+         * ভবিষ্যতে নতুন কুইজ স্লট যোগ করার নিয়ম:
+         * নিচের QUIZ_SLOTS অ্যারের ভেতরে নিচের ফরম্যাটে একটি নতুন অবজেক্ট কপি-পেস্ট করুন:
+         * {
+         *     id: 'unique-id-123',
+         *     category: 'custom', // 'column', 'milestone', অথবা 'custom'
+         *     badge: 'নতুন পাঠ',
+         *     title: 'কুইজের শিরোনাম',
+         *     subtitle: 'বিস্তারিত বিবরণ',
+         *     previewChars: 'が ぎ ぐ げ ご',
+         *     characters: [
+         *         { char: 'が', romaji: 'ga' },
+         *         { char: 'ぎ', romaji: 'gi' }
+         *     ]
+         * },
+         * ===================================================================
+         */
+        const QUIZ_SLOTS = [
+            // --- সেকশন ১: প্রতিটি সারির আলাদা কুইজ (১০টি কলাম) ---
+            {
+                id: 'col-1',
+                category: 'column',
+                badge: 'সারি ১',
+                title: 'Row 1 (あ - お)',
+                subtitle: 'প্রথম ৫টি স্বরবর্ণ অক্ষর',
+                previewChars: 'あ い う え お',
+                characters: HIRAGANA_ROWS.row1
+            },
+            {
+                id: 'col-2',
+                category: 'column',
+                badge: 'সারি ২',
+                title: 'Row 2 (か - こ)',
+                subtitle: 'পরের ৫টি অক্ষর (Ka-কলাম)',
+                previewChars: 'か き く け こ',
+                characters: HIRAGANA_ROWS.row2
+            },
+            {
+                id: 'col-3',
+                category: 'column',
+                badge: 'সারি ৩',
+                title: 'Row 3 (さ - そ)',
+                subtitle: 'পরের ৫টি অক্ষর (Sa-কলাম)',
+                previewChars: 'さ し す せ そ',
+                characters: HIRAGANA_ROWS.row3
+            },
+            {
+                id: 'col-4',
+                category: 'column',
+                badge: 'সারি ৪',
+                title: 'Row 4 (た - と)',
+                subtitle: 'পরের ৫টি অক্ষর (Ta-কলাম)',
+                previewChars: 'た ち つ て と',
+                characters: HIRAGANA_ROWS.row4
+            },
+            {
+                id: 'col-5',
+                category: 'column',
+                badge: 'সারি ৫',
+                title: 'Row 5 (な - の)',
+                subtitle: 'পরের ৫টি অক্ষর (Na-কলাম)',
+                previewChars: 'な に ぬ ね の',
+                characters: HIRAGANA_ROWS.row5
+            },
+            {
+                id: 'col-6',
+                category: 'column',
+                badge: 'সারি ৬',
+                title: 'Row 6 (は - ほ)',
+                subtitle: 'পরের ৫টি অক্ষর (Ha-কলাম)',
+                previewChars: 'は ひ ふ へ ほ',
+                characters: HIRAGANA_ROWS.row6
+            },
+            {
+                id: 'col-7',
+                category: 'column',
+                badge: 'সারি ৭',
+                title: 'Row 7 (ま - も)',
+                subtitle: 'পরের ৫টি অক্ষর (Ma-কলাম)',
+                previewChars: 'ま み む め も',
+                characters: HIRAGANA_ROWS.row7
+            },
+            {
+                id: 'col-8',
+                category: 'column',
+                badge: 'সারি ৮',
+                title: 'Row 8 (や - よ)',
+                subtitle: 'Ya-কলামের ৩টি অক্ষর',
+                previewChars: 'や ゆ よ',
+                characters: HIRAGANA_ROWS.row8
+            },
+            {
+                id: 'col-9',
+                category: 'column',
+                badge: 'সারি ৯',
+                title: 'Row 9 (ら - ろ)',
+                subtitle: 'Ra-কলামের ৫টি অক্ষর',
+                previewChars: 'ら り る れ ろ',
+                characters: HIRAGANA_ROWS.row9
+            },
+            {
+                id: 'col-10',
+                category: 'column',
+                badge: 'সারি ১০',
+                title: 'Row 10 (わ - ん)',
+                subtitle: 'শেষ ৩টি অক্ষর (Wa, Wo, N)',
+                previewChars: 'わ を ん',
+                characters: HIRAGANA_ROWS.row10
+            },
+
+            // --- সেকশন ২: বড় কুইজ ও রিভিশন (Milestone Quizzes) ---
+            {
+                id: 'milestone-first-20',
+                category: 'milestone',
+                badge: 'মেগা কুইজ ১',
+                title: 'প্রথম ২০টি অক্ষর (あ - と)',
+                subtitle: 'সারি ১ থেকে ৪ পর্যন্ত এলোমেলো পরীক্ষা',
+                previewChars: 'あ〜お • か〜こ • さ〜そ • た〜と',
+                characters: [
+                    ...HIRAGANA_ROWS.row1,
+                    ...HIRAGANA_ROWS.row2,
+                    ...HIRAGANA_ROWS.row3,
+                    ...HIRAGANA_ROWS.row4
+                ]
+            },
+            {
+                id: 'milestone-next-20',
+                category: 'milestone',
+                badge: 'মেগা কুইজ ২',
+                title: 'পরের ২৩টি অক্ষর (な - ろ)',
+                subtitle: 'সারি ৫ থেকে ৯ পর্যন্ত (な থেকে ろ পর্যন্ত)',
+                previewChars: 'な〜の • は〜ほ • ま〜も • や〜よ • ら〜ろ',
+                characters: [
+                    ...HIRAGANA_ROWS.row5,
+                    ...HIRAGANA_ROWS.row6,
+                    ...HIRAGANA_ROWS.row7,
+                    ...HIRAGANA_ROWS.row8,
+                    ...HIRAGANA_ROWS.row9
+                ]
+            },
+            {
+                id: 'milestone-all-46',
+                category: 'milestone',
+                badge: 'ফাইনাল চ্যালেঞ্জ',
+                title: 'সম্পূর্ণ ৪৬টি হিরাগানা অক্ষর',
+                subtitle: 'সবগুলো কলামের (あ থেকে ん) চূড়ান্ত পরীক্ষা',
+                previewChars: 'All 46 Basic Hiragana Characters',
+                characters: ALL_46_CHARS
+            },
+
+            // --- সেকশন ৩: কাস্টম স্লট (নমুনা স্লট - আপনি চাইলে এডিট বা নতুন যোগ করতে পারেন) ---
+            {
+                id: 'custom-first-25',
+                category: 'custom',
+                badge: 'স্পেশাল স্লট',
+                title: 'প্রথম ২৫টি অক্ষর (あ - の)',
+                subtitle: 'প্রথম ৫টি কলামের সম্মিলিত অনুশীলন',
+                previewChars: 'あ〜お থেকে な〜の পর্যন্ত ২৫টি অক্ষর',
+                characters: [
+                    ...HIRAGANA_ROWS.row1,
+                    ...HIRAGANA_ROWS.row2,
+                    ...HIRAGANA_ROWS.row3,
+                    ...HIRAGANA_ROWS.row4,
+                    ...HIRAGANA_ROWS.row5
+                ]
+            }
+        ];
+// ইংরেজি সংখ্যাকে বাংলায় রূপান্তরের ফাংশন
+        function toBengaliNumber(num) {
+            if (currentInterfaceLanguage !== 'bn') return String(num);
+            const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(num).replace(/\d/g, d => digits[d]);
+        }
+        function quizLabel(bn, en, ja) { return currentInterfaceLanguage === 'bn' ? bn : currentInterfaceLanguage === 'ja' ? ja : en; }
+        function customRowsSubtitle(count) { return currentInterfaceLanguage === 'bn' ? `${toBengaliNumber(count)}টি সারির নির্বাচিত অক্ষর` : currentInterfaceLanguage === 'ja' ? `${toBengaliNumber(count)}行から選択した文字` : `Characters selected from ${toBengaliNumber(count)} rows`; }
+
+
+        // Fisher-Yates অ্যালগরিদম দিয়ে অ্যারে এলোমেলো (Shuffle) করা
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * ===================================================================
+         * ড্যাশবোর্ড রেন্ডারিং লজিক
+         * ===================================================================
+         */
+        // Dynamic text must be escaped before insertion into HTML.
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>\"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function renderDashboard() {
+            const colGrid = document.getElementById('column-quizzes-grid');
+            const mileGrid = document.getElementById('milestone-quizzes-grid');
+            const customGrid = document.getElementById('custom-quizzes-grid');
+
+            colGrid.innerHTML = '';
+            mileGrid.innerHTML = '';
+            customGrid.innerHTML = '';
+
+            QUIZ_SLOTS.forEach(slot => {
+                const countBn = toBengaliNumber(slot.characters.length);
+                
+                if (slot.category === 'column') {
+                    colGrid.innerHTML += `
+                        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startQuizById('${escapeHTML(slot.id)}')}" onclick="startQuizById('${escapeHTML(slot.id)}')" class="quiz-card cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-rose-400 shadow-sm hover:shadow-lg flex flex-col justify-between group">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">${escapeHTML(quizTranslateText(slot.badge))}</span>
+                                    <span class="text-xs font-semibold text-slate-400">${countBn}${quizLabel('টি অক্ষর', ' characters', '文字')}</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 group-hover:text-rose-600 transition-colors">${escapeHTML(slot.id === 'custom-first-25' ? quizTranslateText(slot.title) : slot.title)}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(slot.selectedRowCount ? customRowsSubtitle(slot.selectedRowCount) : quizTranslateText(slot.subtitle))}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <span class="jp-char text-base font-bold text-slate-700 tracking-widest">${escapeHTML(quizTranslateText(slot.previewChars))}</span>
+                                <span class="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-rose-600 group-hover:text-white text-slate-600 flex items-center justify-center text-sm font-bold transition-colors">→</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (slot.category === 'milestone') {
+                    mileGrid.innerHTML += `
+                        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startQuizById('${escapeHTML(slot.id)}')}" onclick="startQuizById('${escapeHTML(slot.id)}')" class="quiz-card cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 bg-gradient-to-br from-white to-indigo-50/40 rounded-2xl p-6 border-2 border-indigo-100 hover:border-indigo-500 shadow-sm hover:shadow-xl flex flex-col justify-between group">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-bold text-indigo-700 bg-indigo-100/80 px-3 py-1 rounded-lg">${escapeHTML(quizTranslateText(slot.badge))}</span>
+                                    <span class="text-xs font-bold text-indigo-600 bg-white px-2.5 py-1 rounded-lg border border-indigo-100">${countBn}${quizLabel('টি অক্ষর', ' characters', '文字')}</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">${escapeHTML(slot.id === 'custom-first-25' ? quizTranslateText(slot.title) : slot.title)}</h3>
+                                <p class="text-sm text-slate-600 mt-1">${escapeHTML(slot.selectedRowCount ? customRowsSubtitle(slot.selectedRowCount) : quizTranslateText(slot.subtitle))}</p>
+                            </div>
+                            <div class="mt-5 pt-3.5 border-t border-indigo-100/80 flex items-center justify-between">
+                                <span class="jp-char text-xs font-semibold text-slate-500 truncate pr-2">${escapeHTML(quizTranslateText(slot.previewChars))}</span>
+                                <span class="shrink-0 px-3.5 py-1.5 rounded-xl bg-indigo-600 group-hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">${quizLabel('শুরু করুন →', 'Start →', '開始 →')}</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (slot.category === 'custom') {
+                    customGrid.innerHTML += `
+                        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startQuizById('${escapeHTML(slot.id)}')}" onclick="startQuizById('${escapeHTML(slot.id)}')" class="quiz-card cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 bg-white rounded-2xl p-5 border border-emerald-200 hover:border-emerald-500 shadow-sm hover:shadow-lg flex flex-col justify-between group">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">${escapeHTML(quizTranslateText(slot.badge))}</span>
+                                    <span class="text-xs font-semibold text-slate-400">${countBn}${quizLabel('টি অক্ষর', ' characters', '文字')}</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">${escapeHTML(slot.id === 'custom-first-25' ? quizTranslateText(slot.title) : slot.title)}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(slot.selectedRowCount ? customRowsSubtitle(slot.selectedRowCount) : quizTranslateText(slot.subtitle))}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <span class="jp-char text-xs font-bold text-slate-600 truncate pr-2">${escapeHTML(quizTranslateText(slot.previewChars))}</span>
+                                <span class="w-8 h-8 rounded-full bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white text-emerald-700 flex items-center justify-center text-sm font-bold transition-colors">→</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            // '+ Add Custom Quiz Slot' কার্ড যোগ করা
+            customGrid.innerHTML += `
+                <button onclick="openCustomModal()" type="button" class="quiz-card cursor-pointer rounded-2xl p-5 border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 flex flex-col items-center justify-center text-center min-h-[155px] group transition-all">
+                    <div class="w-11 h-11 rounded-full bg-white border border-slate-200 group-hover:border-indigo-300 group-hover:bg-indigo-600 group-hover:text-white text-slate-600 flex items-center justify-center text-2xl font-bold shadow-sm mb-2 transition-colors">
+                        +
+                    </div>
+                    <span class="font-bold text-slate-800 group-hover:text-indigo-700 text-base">${quizLabel('নতুন কুইজ স্লট তৈরি করুন', 'Create a custom quiz', 'カスタムクイズを作成')}</span>
+                    <span class="text-xs text-slate-500 mt-0.5">${quizLabel('পছন্দমতো সারি বাছাই করে স্লট বানান', 'Choose rows to build your own quiz', '行を選んで自分のクイズを作成')}</span>
+                </button>
+            `;
+        }
+
+        /**
+         * ===================================================================
+         * কুইজ ইঞ্জিন লজিক
+         * ===================================================================
+         */
+        let activeSlot = null;
+        let questions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let missedChars = [];
+        let isAnswered = false;
+        let quizMode = 'mc'; // 'mc' অথবা 'type'
+        let currentOptions = [];
+
+        // নির্দিষ্ট স্লট আইডি দিয়ে কুইজ শুরু করা
+        function startQuizById(slotId) {
+            const slot = QUIZ_SLOTS.find(s => s.id === slotId);
+            if (!slot) return;
+            activeSlot = slot;
+            
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            document.getElementById('active-quiz-badge').textContent = quizTranslateText(slot.title);
+
+            restartCurrentQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ড্যাশবোর্ডে ফিরে যাওয়া
+        function backToDashboard() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // বর্তমান কুইজ নতুন করে রিস্টার্ট করা
+        function restartCurrentQuiz() {
+            questions = shuffleArray(activeSlot.characters);
+            currentIndex = 0;
+            score = 0;
+            missedChars = [];
+            isAnswered = false;
+
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        // কুইজ মোড পরিবর্তন (MCQ / Typing)
+        function setQuizMode(mode) {
+            quizMode = mode;
+            const mcBtn = document.getElementById('mode-mc-btn');
+            const typeBtn = document.getElementById('mode-type-btn');
+            const mcGrid = document.getElementById('mc-options-grid');
+            const typeForm = document.getElementById('typing-form');
+
+            if (mode === 'mc') {
+                mcBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm';
+                typeBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                mcGrid.classList.remove('hidden');
+                typeForm.classList.add('hidden');
+            } else {
+                typeBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm';
+                mcBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                mcGrid.classList.add('hidden');
+                typeForm.classList.remove('hidden');
+                if (!isAnswered) {
+                    setTimeout(() => document.getElementById('romaji-input').focus(), 50);
+                }
+            }
+        }
+// প্রশ্ন লোড করা
+        function renderQuestion() {
+            isAnswered = false;
+            const currentItem = questions[currentIndex];
+
+            // অক্ষর দেখানো ও অ্যানিমেশন
+            const charEl = document.getElementById('hiragana-display');
+            charEl.classList.remove('animate-pop');
+            void charEl.offsetWidth;
+            charEl.textContent = currentItem.char;
+            charEl.classList.add('animate-pop');
+
+            // ফিডব্যাক ও নেক্সট বাটন রিসেট
+            const feedbackEl = document.getElementById('feedback-text');
+            feedbackEl.classList.add('hidden');
+            feedbackEl.textContent = '';
+            document.getElementById('next-question-btn').classList.add('hidden');
+
+            // ৪টি অপশন তৈরি (স্লটে ৩টি অক্ষর থাকলেও যেন ৪টি অপশন হয় সেজন্য ALL_46_CHARS থেকে ডিস্ট্রাক্টর নেওয়া হচ্ছে)
+            const distractorPool = ALL_46_CHARS
+                .filter(item => item.romaji !== currentItem.romaji && !(currentItem.char === 'を' && item.romaji === 'o'))
+                .map(item => item.romaji);
+            const distractors = shuffleArray(distractorPool).slice(0, 3);
+            currentOptions = shuffleArray([currentItem.romaji, ...distractors]);
+
+            // MCQ বাটন রেন্ডার
+            const mcGrid = document.getElementById('mc-options-grid');
+            mcGrid.innerHTML = '';
+            currentOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = opt;
+                btn.dataset.value = opt;
+                btn.className = 'romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/50 active:scale-95 text-slate-800 transition-all shadow-sm';
+                btn.onclick = () => evaluateAnswer(opt, 'mc');
+                mcGrid.appendChild(btn);
+            });
+
+            // টাইপিং ইনপুট রিসেট
+            const inputEl = document.getElementById('romaji-input');
+            const submitBtn = document.getElementById('typing-submit-btn');
+            inputEl.value = '';
+            inputEl.disabled = false;
+            inputEl.className = 'romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-500 transition-colors';
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            if (quizMode === 'type') {
+                setTimeout(() => inputEl.focus(), 50);
+            }
+
+            updateProgressUI();
+        }
+
+        // টাইপিং সাবমিট হ্যান্ডলার
+        function handleTypingSubmit(e) {
+            e.preventDefault();
+            if (isAnswered) {
+                goToNextQuestion();
+                return;
+            }
+            const val = document.getElementById('romaji-input').value.trim().toLowerCase();
+            if (!val) return;
+            evaluateAnswer(val, 'type');
+        }
+
+        // উত্তর যাচাই করা
+        function evaluateAnswer(userAnswer, answerMode = quizMode) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentItem = questions[currentIndex];
+            // MCQ-তে প্রদর্শিত রূপ 'wo'; টাইপিংয়ে প্রচলিত particle উচ্চারণ 'o'-ও গ্রহণযোগ্য।
+            const isCorrect = userAnswer === currentItem.romaji || (answerMode === 'type' && currentItem.char === 'を' && userAnswer === 'o');
+
+            const feedbackEl = document.getElementById('feedback-text');
+            const charCard = document.getElementById('char-card');
+            feedbackEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                score++;
+                feedbackEl.textContent = quizLabel('সঠিক উত্তর! 🎉','Correct! 🎉','正解！🎉');
+                feedbackEl.className = 'text-sm sm:text-base font-bold px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 animate-pop';
+            } else {
+                missedChars.push(currentItem);
+                feedbackEl.textContent = `${quizLabel('ভুল হয়েছে! সঠিক উচ্চারণ: ','Incorrect! Correct pronunciation: ','不正解！正しい読み方： ')}${currentItem.romaji}`;
+                feedbackEl.className = 'text-sm sm:text-base font-bold px-4 py-2 rounded-xl bg-rose-100 text-rose-800 border border-rose-200 animate-pop';
+                
+                charCard.classList.remove('animate-shake');
+                void charCard.offsetWidth;
+                charCard.classList.add('animate-shake');
+            }
+
+            // MCQ বাটন হাইলাইট
+            document.querySelectorAll('#mc-options-grid button').forEach(btn => {
+                btn.disabled = true;
+                const val = btn.dataset.value;
+                if (val === currentItem.romaji) {
+                    btn.className = 'romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white shadow-md';
+                } else if (val === userAnswer && !isCorrect) {
+                    btn.className = 'romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-rose-500 bg-rose-500 text-white shadow-md';
+                } else {
+                    btn.className = 'romaji-font py-3.5 px-4 text-xl font-bold rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 opacity-60';
+                }
+            });
+
+            // টাইপিং ইনপুট হাইলাইট
+            const inputEl = document.getElementById('romaji-input');
+            const submitBtn = document.getElementById('typing-submit-btn');
+            inputEl.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            inputEl.className = isCorrect
+                ? 'romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold rounded-2xl'
+                : 'romaji-font flex-1 px-4 py-3.5 text-lg text-center sm:text-left border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold rounded-2xl';
+
+            updateProgressUI();
+
+            const nextBtn = document.getElementById('next-question-btn');
+            nextBtn.textContent = (currentIndex === questions.length - 1) ? quizLabel('ফলাফল দেখুন →','View results →','結果を見る →') : quizLabel('পরবর্তী অক্ষর →','Next character →','次の文字 →');
+            nextBtn.classList.remove('hidden');
+        }
+
+        // পরবর্তী প্রশ্ন বা ফলাফল
+        function goToNextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        // প্রোগ্রেস ও স্কোর আপডেট
+        function updateProgressUI() {
+            const total = questions.length;
+            const currentNum = currentIndex + 1;
+            document.getElementById('progress-text').textContent = `${quizLabel('প্রশ্ন: ','Question: ','問題: ')}${toBengaliNumber(currentNum)} / ${toBengaliNumber(total)}`;
+            document.getElementById('score-text').textContent = `${quizLabel('স্কোর: ','Score: ','スコア: ')}${toBengaliNumber(score)}`;
+            
+            const pct = ((isAnswered ? currentNum : currentIndex) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${Math.max(5, pct)}%`;
+        }
+
+        // ফলাফল দেখানো
+        function showFinalResults() {
+            document.getElementById('quiz-active-area').classList.add('hidden');
+            document.getElementById('quiz-result-area').classList.remove('hidden');
+
+            const total = questions.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            document.getElementById('final-score-text').textContent = `${toBengaliNumber(score)} / ${toBengaliNumber(total)}`;
+            document.getElementById('final-accuracy-text').textContent = `${toBengaliNumber(accuracy)}%`;
+
+            const remarkEl = document.getElementById('result-remark');
+            if (accuracy === 100) {
+                remarkEl.textContent = quizLabel('নিখুঁত ফলাফল! আপনি সবকটি অক্ষর আয়ত্ত করেছেন।','Perfect! You have mastered every character.','完璧です！すべての文字を習得しました。');
+            } else if (accuracy >= 80) {
+                remarkEl.textContent = quizLabel('দারুণ হয়েছে! আর একটু অনুশীলন করলেই শতভাগ নিখুঁত হবে।','Great work! A little more practice will get you to 100%.','よくできました！もう少し練習すれば満点です。');
+            } else if (accuracy >= 50) {
+                remarkEl.textContent = quizLabel('ভালো চেষ্টা! ভুল হওয়া অক্ষরগুলো নিচে থেকে দেখে নিন।','Good effort! Review the characters you missed below.','よく頑張りました！間違えた文字を復習しましょう。');
+            } else {
+                remarkEl.textContent = quizLabel('চিন্তা করবেন না! বারবার কুইজ দিলে অক্ষরগুলো সহজেই মনে থাকবে।','Keep practising; repeated quizzes will help you remember the characters.','繰り返し練習すると文字を覚えやすくなります。');
+            }
+
+            const missedBox = document.getElementById('missed-chars-box');
+            const perfectBox = document.getElementById('perfect-score-box');
+            const missedList = document.getElementById('missed-chars-list');
+
+            if (missedChars.length === 0) {
+                missedBox.classList.add('hidden');
+                perfectBox.classList.remove('hidden');
+            } else {
+                perfectBox.classList.add('hidden');
+                missedBox.classList.remove('hidden');
+                missedList.innerHTML = '';
+
+                missedChars.forEach(item => {
+                    missedList.innerHTML += `
+                        <div class="bg-white border border-rose-200 rounded-xl p-2.5 flex flex-col items-center justify-center shadow-sm">
+                            <span class="jp-char text-2xl font-bold text-slate-900">${item.char}</span>
+                            <span class="romaji-font text-xs font-bold text-rose-600 mt-0.5">${item.romaji}</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+/**
+         * ===================================================================
+         * কাস্টম স্লট তৈরির মোডাল লজিক
+         * ===================================================================
+         */
+        function openCustomModal() {
+            const container = document.getElementById('custom-row-checkboxes');
+            container.innerHTML = '';
+            
+            const rowLabels = [
+                { key: 'row1', label: quizLabel('সারি ১ (あ - お)', 'Row 1 (あ - お)', '第1行（あ〜お）') },
+                { key: 'row2', label: quizLabel('সারি ২ (か - こ)', 'Row 2 (か - こ)', '第2行（か〜こ）') },
+                { key: 'row3', label: quizLabel('সারি ৩ (さ - そ)', 'Row 3 (さ - そ)', '第3行（さ〜そ）') },
+                { key: 'row4', label: quizLabel('সারি ৪ (た - と)', 'Row 4 (た - と)', '第4行（た〜と）') },
+                { key: 'row5', label: quizLabel('সারি ৫ (な - の)', 'Row 5 (な - の)', '第5行（な〜の）') },
+                { key: 'row6', label: quizLabel('সারি ৬ (は - ほ)', 'Row 6 (は - ほ)', '第6行（は〜ほ）') },
+                { key: 'row7', label: quizLabel('সারি ৭ (ま - も)', 'Row 7 (ま - も)', '第7行（ま〜も）') },
+                { key: 'row8', label: quizLabel('সারি ৮ (や - よ)', 'Row 8 (や - よ)', '第8行（や〜よ）') },
+                { key: 'row9', label: quizLabel('সারি ৯ (ら - ろ)', 'Row 9 (ら - ろ)', '第9行（ら〜ろ）') },
+                { key: 'row10', label: quizLabel('সারি ১০ (わ - ん)', 'Row 10 (わ - ん)', '第10行（わ〜ん）') }
+            ];
+
+            rowLabels.forEach(r => {
+                container.innerHTML += `
+                    <label class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200 cursor-pointer hover:border-indigo-400">
+                        <input type="checkbox" name="customRows" value="${r.key}" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700">${r.label}</span>
+                    </label>
+                `;
+            });
+
+            document.getElementById('custom-slot-title').value = '';
+            document.getElementById('custom-slot-error').classList.add('hidden');
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            if (customModalOpener && typeof customModalOpener.focus === 'function') customModalOpener.focus();
+        }
+
+        function saveCustomSlotFromUI(e) {
+            e.preventDefault();
+            const title = document.getElementById('custom-slot-title').value.trim();
+            const checkedBoxes = document.querySelectorAll('input[name="customRows"]:checked');
+            const errorEl = document.getElementById('custom-slot-error');
+            if (!title) {
+                errorEl.textContent = quizLabel('কুইজের একটি শিরোনাম লিখুন।','Enter a quiz title.','クイズ名を入力してください。');
+                errorEl.classList.remove('hidden');
+                document.getElementById('custom-slot-title').focus();
+                return;
+            }
+            if (checkedBoxes.length === 0) {
+                errorEl.textContent = quizLabel('কমপক্ষে একটি সারি নির্বাচন করুন।','Select at least one row.','少なくとも1行を選択してください。');
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+
+            let selectedChars = [];
+            let previewParts = [];
+            checkedBoxes.forEach(cb => {
+                const rowData = HIRAGANA_ROWS[cb.value];
+                selectedChars = [...selectedChars, ...rowData];
+                previewParts.push(rowData[0].char + '〜' + rowData[rowData.length - 1].char);
+            });
+
+            QUIZ_SLOTS.push({
+                id: 'custom-' + Date.now(),
+                category: 'custom',
+                badge: quizLabel('কাস্টম কুইজ','Custom quiz','カスタムクイズ'),
+                title: title,
+                subtitle: customRowsSubtitle(checkedBoxes.length),
+                selectedRowCount: checkedBoxes.length,
+                previewChars: previewParts.join(', '),
+                characters: selectedChars
+            });
+
+            closeCustomModal();
+            renderDashboard();
+        }
+
+        // Modal keyboard support: Escape closes it; focus is returned to its opener.
+        let customModalOpener = null;
+        const originalOpenCustomModal = openCustomModal;
+        openCustomModal = function() {
+            customModalOpener = document.activeElement;
+            originalOpenCustomModal();
+            document.getElementById('custom-slot-title').focus();
+        };
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('custom-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeCustomModal();
+                return;
+            }
+            if (e.key === 'Tab') {
+                const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                    .filter(el => el.offsetParent !== null);
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault(); last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault(); first.focus();
+                }
+            }
+        });
+
+        // Browser Back returns to the dashboard instead of unexpectedly leaving the quiz.
+        let quizHistoryActive = false;
+        const originalStartQuizById = startQuizById;
+        startQuizById = function(slotId) {
+            originalStartQuizById(slotId);
+            if (!quizHistoryActive) {
+                history.pushState({ languageServerQuiz: true }, '');
+                quizHistoryActive = true;
+            }
+        };
+        const originalBackToDashboard = backToDashboard;
+        backToDashboard = function() {
+            originalBackToDashboard();
+            if (quizHistoryActive) {
+                quizHistoryActive = false;
+                if (history.state && history.state.languageServerQuiz) history.back();
+            }
+        };
+        window.addEventListener('popstate', () => {
+            if (quizHistoryActive) {
+                quizHistoryActive = false;
+                originalBackToDashboard();
+            }
+        });
+
+        // Re-translate newly rendered quiz text (question feedback, scores, modal labels).
+        const quizTextObserver = new MutationObserver(() => {
+            if (currentInterfaceLanguage !== 'bn' && !window.__quizTranslating) {
+                window.__quizTranslating = true;
+                applyQuizLanguage();
+                window.__quizTranslating = false;
+            }
+        });
+        quizTextObserver.observe(document.body, { childList:true, subtree:true, characterData:true });
+
+        window.addEventListener('storage', event => {
+          if (event.key === 'ls-interface-language' && QUIZ_UI[event.newValue] && event.newValue !== currentInterfaceLanguage) changeInterfaceLanguage(event.newValue);
+          if (event.key === 'hiragana-theme' && ['dark','light'].includes(event.newValue)) applyTheme(event.newValue);
+        });
+
+        // Paged loading: do not overwrite other load handlers.
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => { initSharedPreferences(); renderDashboard(); applyQuizLanguage(); }, { once: true });
+        } else {
+            initSharedPreferences(); renderDashboard(); applyQuizLanguage();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1eadc">
+<meta name="description" content="Official announcements, updates and notices from World Language Server.">
+<title>Notices & Announcements | World Language Server</title>
+
+<style>
+:root {
+  color-scheme: light;
+  --paper:#f1eadc;
+  --paper2:#e9dfcc;
+  --ink:#26352d;
+  --muted:#777568;
+  --pine:#29483b;
+  --rust:#a6533d;
+  --gold:#b18a4d;
+  --line:rgba(55,65,52,.18);
+  --card:#f8f4eb;
+  --card2:#eee5d5;
+  --shadow:0 18px 48px rgba(55,45,29,.10);
+}
+html.dark {
+  color-scheme:dark;
+  --paper:#151c19;
+  --paper2:#202923;
+  --ink:#eee8d9;
+  --muted:#b5b09f;
+  --pine:#b5c7a9;
+  --rust:#d58b70;
+  --gold:#d2b477;
+  --line:rgba(230,222,202,.17);
+  --card:#202923;
+  --card2:#28332c;
+  --shadow:0 18px 48px rgba(0,0,0,.25);
+}
+* { box-sizing:border-box; }
+html { min-height:100%; scroll-behavior:smooth; }
+body {
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;
+  background:
+    radial-gradient(ellipse at 12% 7%,rgba(177,138,77,.14),transparent 32%),
+    radial-gradient(ellipse at 90% 38%,rgba(41,72,59,.08),transparent 35%),
+    repeating-linear-gradient(0deg,transparent 0 5px,rgba(88,73,49,.018) 6px),
+    var(--paper);
+  transition:background .25s,color .25s;
+}
+button,a { -webkit-tap-highlight-color:transparent; }
+button { font:inherit; }
+
+.topbar {
+  width:min(100% - 36px,1120px);
+  margin:auto;
+  padding:20px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.topbar-left,.topbar-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.brand {
+  color:var(--pine);
+  text-decoration:none;
+  font:italic 17px Georgia,serif;
+  letter-spacing:.3px;
+}
+.control {
+  min-height:42px;
+  padding:0 13px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--card);
+  color:var(--ink);
+  font:700 11px system-ui,sans-serif;
+  cursor:pointer;
+  box-shadow:0 5px 16px rgba(55,45,29,.05);
+}
+.control:hover { border-color:var(--gold); }
+.control:focus-visible,.back-button:focus-visible,
+.go-button:focus-visible,.language-option:focus-visible {
+  outline:3px solid var(--gold);
+  outline-offset:3px;
+}
+
+main {
+  width:min(100% - 36px,900px);
+  margin:auto;
+  padding:30px 0 70px;
+}
+.page-heading {
+  text-align:center;
+  margin:12px auto 35px;
+}
+.heading-icon {
+  width:62px;
+  height:62px;
+  margin:0 auto 17px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  color:var(--rust);
+  background:var(--card);
+  font-size:27px;
+  box-shadow:var(--shadow);
+}
+.eyebrow {
+  color:var(--rust);
+  font:700 9px system-ui,sans-serif;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+h1 {
+  margin:12px 0 10px;
+  font:500 clamp(34px,7vw,56px)/1.05 Georgia,serif;
+  letter-spacing:-1.5px;
+}
+.heading-copy {
+  max-width:520px;
+  margin:0 auto;
+  color:var(--muted);
+  font:13px/1.8 system-ui,sans-serif;
+}
+.heading-rule {
+  width:min(100%,350px);
+  height:1px;
+  margin:26px auto 0;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+
+.back-row {
+  display:flex;
+  justify-content:center;
+  margin:0 0 34px;
+}
+.back-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:44px;
+  padding:0 20px;
+  border:1px solid var(--gold);
+  border-radius:4px;
+  background:var(--pine);
+  color:var(--paper);
+  text-decoration:none;
+  font:700 11px system-ui,sans-serif;
+  letter-spacing:.6px;
+  transition:transform .2s,filter .2s;
+}
+.back-button:hover {
+  transform:translateY(-2px);
+  filter:brightness(1.1);
+}
+
+.notice-summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:0 0 17px;
+  padding-bottom:13px;
+  border-bottom:1px solid var(--line);
+}
+.summary-label {
+  color:var(--muted);
+  font:700 10px system-ui,sans-serif;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+}
+.notice-count {
+  color:var(--rust);
+  font:italic 14px Georgia,serif;
+}
+
+.notice-list {
+  display:grid;
+  gap:17px;
+}
+.notice-card {
+  position:relative;
+  overflow:hidden;
+  padding:23px 25px 22px;
+  border:1px solid var(--line);
+  border-left:3px solid var(--gold);
+  border-radius:4px 17px 17px 17px;
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  box-shadow:var(--shadow);
+  animation:cardAppear .35s ease both;
+}
+@keyframes cardAppear {
+  from { opacity:0; transform:translateY(9px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.notice-card:hover { border-color:var(--gold); }
+.notice-card-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:16px;
+}
+.notice-category {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--rust);
+  font:800 9px system-ui,sans-serif;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+}
+.category-dot {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--rust);
+}
+.notice-date {
+  flex:0 0 auto;
+  color:var(--muted);
+  font:11px system-ui,sans-serif;
+  text-align:right;
+  white-space:nowrap;
+}
+.notice-title {
+  margin:0;
+  color:var(--ink);
+  font:500 clamp(20px,3.8vw,27px)/1.3 Georgia,serif;
+}
+.notice-body {
+  margin:11px 0 0;
+  color:var(--muted);
+  font:13px/1.85 system-ui,sans-serif;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+.notice-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:20px;
+  padding-top:15px;
+  border-top:1px solid var(--line);
+}
+.notice-reference {
+  color:var(--muted);
+  font:italic 11px Georgia,serif;
+}
+.go-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:38px;
+  padding:0 17px;
+  border:1px solid var(--gold);
+  border-radius:3px;
+  background:var(--pine);
+  color:var(--paper);
+  text-decoration:none;
+  font:800 10px system-ui,sans-serif;
+  letter-spacing:1px;
+  transition:transform .2s,filter .2s;
+}
+.go-button:hover {
+  transform:translateY(-2px);
+  filter:brightness(1.12);
+}
+.go-button[hidden] { display:none; }
+
+.empty-state {
+  padding:45px 20px;
+  border:1px dashed var(--line);
+  border-radius:12px;
+  text-align:center;
+  background:var(--card);
+}
+.empty-icon { color:var(--gold); font-size:30px; }
+.empty-state h2 {
+  margin:12px 0 7px;
+  font:500 22px Georgia,serif;
+}
+.empty-state p {
+  margin:0;
+  color:var(--muted);
+  font:12px/1.7 system-ui,sans-serif;
+}
+
+.footer {
+  width:min(100% - 36px,900px);
+  margin:10px auto 0;
+  padding:22px 10px 28px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  text-align:center;
+}
+.footer-copy {
+  color:var(--muted);
+  font:11px system-ui,sans-serif;
+}
+.footer-credit {
+  color:var(--pine);
+  font:700 10px system-ui,sans-serif;
+  letter-spacing:1.7px;
+  text-transform:uppercase;
+}
+
+/* Language Library */
+.language-modal[hidden] { display:none; }
+.language-modal {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:rgba(18,25,21,.62);
+  backdrop-filter:blur(5px);
+}
+.language-window {
+  width:min(100%,480px);
+  max-height:82dvh;
+  overflow:auto;
+  padding:23px;
+  border:1px solid var(--gold);
+  border-radius:5px 20px 20px 20px;
+  background:var(--card);
+  color:var(--ink);
+  box-shadow:0 28px 80px rgba(0,0,0,.3);
+}
+.language-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.language-head h2 {
+  margin:0;
+  font:500 24px Georgia,serif;
+}
+.language-close {
+  width:36px;
+  height:36px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:var(--card2);
+  color:var(--ink);
+  font-size:20px;
+  cursor:pointer;
+}
+.language-copy {
+  color:var(--muted);
+  font:12px/1.6 system-ui,sans-serif;
+}
+.language-library {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.language-option {
+  min-height:68px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--card2);
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+}
+.language-option[aria-pressed="true"] {
+  border-color:var(--gold);
+  box-shadow:inset 0 0 0 1px var(--gold);
+}
+.language-flag { font-size:22px; }
+.language-name {
+  display:block;
+  font:700 12px system-ui,sans-serif;
+}
+.language-native {
+  display:block;
+  margin-top:3px;
+  color:var(--muted);
+  font:10px system-ui,sans-serif;
+}
+
+@media(max-width:540px) {
+  .topbar { width:calc(100% - 28px); }
+  main { width:calc(100% - 30px); padding-top:20px; }
+  .topbar-right { gap:6px; }
+  .control { padding:0 10px; font-size:10px; }
+  .brand { font-size:14px; }
+  .page-heading { margin-top:8px; }
+  .notice-card { padding:19px 17px; }
+  .notice-card-head { gap:8px; }
+  .notice-date { font-size:10px; }
+  .notice-footer { align-items:flex-end; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand" href="index.html">W · L · S</a>
+  </div>
+  <div class="topbar-right">
+    <button class="control" id="language-open" type="button">🌐 Language</button>
+    <button class="control" id="theme-button" type="button" aria-pressed="false">☀ Light</button>
+  </div>
+</header>
+
+<main>
+  <section class="page-heading">
+    <div class="heading-icon" aria-hidden="true">♧</div>
+    <div class="eyebrow" id="page-eyebrow">WORLD LANGUAGE SERVER</div>
+    <h1 id="page-title">Notices &amp; Announcements</h1>
+    <p class="heading-copy" id="page-description">
+      Official updates, important information and announcements from WLS.
+    </p>
+    <div class="heading-rule"></div>
+  </section>
+
+  <div class="back-row">
+    <a class="back-button" href="index.html">
+      <span aria-hidden="true">←</span>
+      <span id="back-text">Back to Home</span>
+    </a>
+  </div>
+
+  <section aria-label="All notices">
+    <div class="notice-summary">
+      <span class="summary-label" id="all-notices-label">ALL NOTICES</span>
+      <span class="notice-count" id="notice-count">0 Notices</span>
+    </div>
+
+    <div class="notice-list" id="notice-list"></div>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <div class="empty-icon" aria-hidden="true">✧</div>
+      <h2 id="empty-title">No notices yet</h2>
+      <p id="empty-copy">New announcements will appear here.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-copy">© Copyright World Language Server 2026</div>
+  <div class="footer-credit">Build &amp; Published By MAHIN</div>
+</footer>
+
+<div class="language-modal" id="language-modal" hidden>
+  <section class="language-window" role="dialog" aria-modal="true"
+    aria-labelledby="language-window-title">
+    <div class="language-head">
+      <h2 id="language-window-title">Language Library</h2>
+      <button class="language-close" id="language-close"
+        type="button" aria-label="Close">×</button>
+    </div>
+    <p class="language-copy" id="language-window-copy">
+      Choose your website interface language. Your selection is shared across WLS pages.
+    </p>
+    <div class="language-library">
+      <button class="language-option" type="button" data-language="en">
+        <span class="language-flag">🌐</span>
+        <span><span class="language-name">English</span>
+        <span class="language-native">English</span></span>
+      </button>
+      <button class="language-option" type="button" data-language="bn">
+        <span class="language-flag">🇧🇩</span>
+        <span><span class="language-name">Bangla</span>
+        <span class="language-native">বাংলা</span></span>
+      </button>
+      <button class="language-option" type="button" data-language="ja">
+        <span class="language-flag">🇯🇵</span>
+        <span><span class="language-name">Japanese</span>
+        <span class="language-native">日本語</span></span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ==========================================================
+   WLS NOTICE EDIT SLOT
+   ----------------------------------------------------------
+   Add, remove or edit notices inside WLS_NOTICE_ITEMS.
+
+   Every notice supports:
+   date       = date displayed at upper-right
+   category   = notice category / small heading
+   title      = notice heading
+   body       = full notice message
+   button     = optional GO button text
+   href       = destination link
+   showButton = true or false
+
+   en = English
+   bn = Bangla
+   ja = Japanese
+
+   To add a notice, copy one complete object and add a comma.
+   To hide a GO button, set showButton:false.
+   ========================================================== */
+
+/* =========================================
+   WLS NOTICE PAGE — NOTICE EDIT SLOT
+   Add as many notice objects as needed.
+========================================= */
+
+
+
+const WLS_NOTICE_ITEMS = [
+    {
+        enabled: true,
+        date: "2026-12-08",
+        category: {
+            en: "Announcement",
+            bn: "ঘোষণা",
+            ja: "発表"
+        },
+        title: {
+            en: "Official Welcome & Launch Announcement",
+            bn: "আনুষ্ঠানিক স্বাগত ও উদ্বোধনী ঘোষণা",
+            ja: "公式歓迎およびローンチ発表"
+        },
+        body: {
+            en: `Welcome to World Language Server
+A New Beginning in Language Learning
+World Language Server (WLS) is a learning platform created to make language learning more organized, accessible, and engaging.
+Our goal is to bring language collections, structured lessons, writing systems, and interactive practice together in one place.
+We are beginning this journey with Japanese language learning, with plans to expand our collections over time.
+WLS is available through our official website, with a mobile app experience designed to make learning more convenient.
+Explore. Understand. Practice.
+Thank you for being part of the beginning of WLS.
+Every language opens a new world.`,
+            bn: `World Language Server-এ স্বাগতম
+ভাষা শেখার এক নতুন যাত্রার সূচনা।
+World Language Server (WLS) একটি শিক্ষামূলক প্ল্যাটফর্ম, যার লক্ষ্য ভাষা শেখাকে আরও সুসংগঠিত, সহজলভ্য এবং আকর্ষণীয় করে তোলা।
+আমাদের উদ্দেশ্য হলো ভাষার কালেকশন, সাজানো পাঠ, লেখার পদ্ধতি এবং ইন্টারঅ্যাকটিভ অনুশীলনকে একই জায়গায় নিয়ে আসা।
+জাপানি ভাষা শেখার মাধ্যমে আমাদের এই যাত্রা শুরু হচ্ছে। ভবিষ্যতে ধীরে ধীরে আরও ভাষার কালেকশন যুক্ত করার পরিকল্পনা রয়েছে।
+WLS-এর অফিসিয়াল ওয়েবসাইটের পাশাপাশি শেখার অভিজ্ঞতাকে আরও সুবিধাজনক করতে রয়েছে মোবাইল অ্যাপ।
+অন্বেষণ করুন। বুঝুন। অনুশীলন করুন।
+WLS-এর এই নতুন যাত্রার অংশ হওয়ার জন্য আপনাকে ধন্যবাদ।
+প্রতিটি ভাষাই একটি নতুন পৃথিবীর দরজা খুলে দেয়।`,
+            ja: `World Language Serverへようこそ
+語学学習の新しい始まり。
+World Language Server（WLS）は、語学学習をより整理された、利用しやすく、魅力的なものにするために開発された学習プラットフォームです。
+言語コレクション、体系的なレッスン、文字体系、そして実践的な練習を一つの場所にまとめることを目指しています。
+まずは日本語学習からスタートし、今後さらに多くの言語コレクションを追加していく予定です。
+WLSは公式ウェブサイトから利用でき、より便利に学習を続けられるようモバイルアプリも提供しています。
+探求する。理解する。練習する。
+WLSの新しい歩みを共にしてくださり、ありがとうございます。
+すべての言語が、新しい世界への扉を開きます。`
+        },
+        showButton: false,
+        button: {
+            en: "GO",
+            bn: "যান",
+            ja: "開く"
+        },
+        href: "#"
+    },
+    
+    
+
+    {
+        enabled: true,
+        date: "2026-12-08",
+        category: {
+            en: "UPDATE",
+            bn: "আপডেট",
+            ja: "更新"
+        },
+        title: {
+            en: "Second Notice",
+            bn: "দ্বিতীয় নোটিশ",
+            ja: "2番目のお知らせ"
+        },
+        body: {
+            en: "Second notice content.",
+            bn: "দ্বিতীয় নোটিশের বিবরণ।",
+            ja: "2番目のお知らせの内容。"
+        },
+        showButton: true,
+        button: {
+            en: "OPEN",
+            bn: "খুলুন",
+            ja: "開く"
+        },
+        href: "#"
+    },
+    
+  
+  
+];
+
+    /* নতুন Notice যোগ করতে এই Object কপি করো।
+       আগের Object মুছবে না। */
+
+
+
+
+
+/* Interface translations */
+const WLS_NOTICE_TEXT = {
+  en: {
+    language:"🌐 Language",
+    light:"☀ Light",
+    dark:"◐ Dark",
+    eyebrow:"WORLD LANGUAGE SERVER",
+    title:"Notices & Announcements",
+    description:"Official updates, important information and announcements from WLS.",
+    back:"Back to Home",
+    all:"ALL NOTICES",
+    notice:"Notices",
+    emptyTitle:"No notices yet",
+    emptyCopy:"New announcements will appear here.",
+    reference:"WORLD LANGUAGE SERVER",
+    library:"Language Library",
+    libraryCopy:"Choose your website interface language. Your selection is shared across WLS pages."
+  },
+  bn: {
+    language:"🌐 ভাষা",
+    light:"☀ লাইট",
+    dark:"◐ ডার্ক",
+    eyebrow:"WORLD LANGUAGE SERVER",
+    title:"নোটিশ ও ঘোষণা",
+    description:"WLS-এর অফিসিয়াল আপডেট, গুরুত্বপূর্ণ তথ্য ও ঘোষণা।",
+    back:"হোমে ফিরে যান",
+    all:"সকল নোটিশ",
+    notice:"টি নোটিশ",
+    emptyTitle:"এখনো কোনো নোটিশ নেই",
+    emptyCopy:"নতুন ঘোষণা এখানে প্রকাশ করা হবে।",
+    reference:"WORLD LANGUAGE SERVER",
+    library:"ভাষার লাইব্রেরি",
+    libraryCopy:"ওয়েবসাইটের ভাষা বেছে নিন। আপনার নির্বাচন WLS-এর সব পেজে ব্যবহৃত হবে।"
+  },
+  ja: {
+    language:"🌐 言語",
+    light:"☀ ライト",
+    dark:"◐ ダーク",
+    eyebrow:"WORLD LANGUAGE SERVER",
+    title:"お知らせ・告知",
+    description:"WLSの公式更新情報、重要なお知らせをご確認ください。",
+    back:"ホームに戻る",
+    all:"すべてのお知らせ",
+    notice:"件のお知らせ",
+    emptyTitle:"お知らせはまだありません",
+    emptyCopy:"新しいお知らせはこちらに掲載されます。",
+    reference:"WORLD LANGUAGE SERVER",
+    library:"言語ライブラリ",
+    libraryCopy:"ウェブサイトの表示言語を選択してください。選択内容はWLSの全ページで共有されます。"
+  }
+};
+
+/*
+==================================================
+==================================
+PAGE ENGINE - do not edit unless changing
+page behaviour
+
+
+
+==================================================
+================================== */
+(() => {
+    const root = document.documentElement;
+    const list =
+document.getElementById("notice-list");
+    const empty =
+document.getElementById("empty-state");
+    const modal =
+document.getElementById("language-modal");
+    const languageOpen =
+document.getElementById("language-open");
+    const languageClose =
+document.getElementById("language-close");
+    const themeButton =
+document.getElementById("theme-button");
+    const languageOptions =
+[...document.querySelectorAll(".language-option")];
+
+    const supported = ["en", "bn", "ja"];
+
+    function getLanguage() {
+        try {
+            const saved =
+localStorage.getItem("ls-interface-language")
+|| "en";
+            return supported.includes(saved) ?
+saved : "en";
+        } catch (_) {
+            return "en";
+        }
+    }
+
+
+    function getTheme() {
+        try {
+            return
+localStorage.getItem("hiragana-theme") ||
+"light";
+        } catch (_) {
+            return "light";
+        }
+    }
+
+    function currentText() {
+        return WLS_NOTICE_TEXT[getLanguage()] ||
+WLS_NOTICE_TEXT.en;
+    }
+
+    function updateTheme(save = false) {
+        const dark =
+root.classList.contains("dark");
+        themeButton.textContent = dark ?
+currentText().dark : currentText().light;
+        themeButton.setAttribute("aria-pressed",
+String(dark));
+
+        if (save) {
+            try {
+
+localStorage.setItem("hiragana-theme", dark ?
+"dark" : "light");
+            } catch (_) {}
+        }
+    }
+
+    function applyTheme(value, save = false) {
+        root.classList.toggle("dark", value ===
+"dark");
+        updateTheme(save);
+    }
+
+    function updateLanguageControls() {
+        const lang = getLanguage();
+        languageOpen.textContent =
+currentText().language;
+        document.documentElement.lang = lang;
+
+        languageOptions.forEach(option => {
+            option.setAttribute(
+                "aria-pressed",
+                String(option.dataset.language ===
+lang)
+            );
+        });
+
+        updateTheme();
+    }
+
+    function textFor(field, lang) {
+        if (field && typeof field === "object") {
+            return field[lang] || field.en || "";
+        }
+        return field || "";
+    }
+
+
+function renderNotices() {
+    const lang = getLanguage();
+    const t = currentText();
+
+    // Required element checks
+    if (!list || !empty) {
+        console.error("WLS Notice Error: Notice container not found.");
+        return;
+    }
+
+    list.replaceChildren();
+
+    // Only enabled:true notices are counted and displayed.
+    const activeItems = WLS_NOTICE_ITEMS.filter(
+        item => item && item.enabled === true
+    );
+
+    // Active notice counter
+    const countElement = document.getElementById("notice-count");
+
+    if (countElement) {
+        countElement.textContent =
+            activeItems.length + " " + t.notice;
+    }
+
+    // Empty state
+    empty.hidden = activeItems.length !== 0;
+
+    // Render each active notice independently
+    activeItems.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "notice-card";
+        card.style.animationDelay = (index * 60) + "ms";
+
+        // Card header
+        const head = document.createElement("div");
+        head.className = "notice-card-head";
+
+        const category = document.createElement("div");
+        category.className = "notice-category";
+
+        const dot = document.createElement("span");
+        dot.className = "category-dot";
+
+        const categoryText = document.createElement("span");
+        categoryText.textContent = textFor(item.category, lang);
+
+        category.append(dot, categoryText);
+
+        const date = document.createElement("time");
+        date.className = "notice-date";
+        date.textContent = item.date || "";
+
+        if (item.date) {
+            date.dateTime = item.date;
+        }
+
+        head.append(category, date);
+
+        // Notice title
+        const title = document.createElement("h2");
+        title.className = "notice-title";
+        title.textContent = textFor(item.title, lang);
+
+        // Notice body
+        const body = document.createElement("p");
+        body.className = "notice-body";
+        body.textContent = textFor(item.body, lang);
+
+        // Card footer
+        const footer = document.createElement("div");
+        footer.className = "notice-footer";
+
+        const reference = document.createElement("span");
+        reference.className = "notice-reference";
+        reference.textContent = t.reference;
+
+        // Optional GO button
+        if (item.showButton === true) {
+            const go = document.createElement("a");
+            go.className = "go-button";
+
+            // Supports both button and old buttonText properties.
+            go.textContent =
+                textFor(item.button ?? item.buttonText, lang) || "GO →";
+
+            go.href = item.href || "#";
+
+            footer.append(reference, go);
+        } else {
+            // No GO button, but the notice remains visible and counted.
+            footer.append(reference);
+        }
+
+        card.append(head, title, body, footer);
+        list.append(card);
+    });
+}
+
+
+function applyPageLanguage() {
+  const t = currentText();
+
+    document.getElementById("page-eyebrow").textContent = t.eyebrow;
+
+    document.getElementById("page-title").textContent = t.title;
+
+    document.getElementById("page-description").textContent = t.description;
+
+    document.getElementById("back-text").textContent = t.back;
+
+    document.getElementById("all-notices-label").textContent = t.all;
+
+    document.getElementById("empty-title").textContent = t.emptyTitle;
+
+    document.getElementById("empty-copy").textContent = t.emptyCopy;
+
+    document.getElementById("language-window-title").textContent = t.library;
+
+    document.getElementById("language-window-copy").textContent = t.libraryCopy;
+
+    updateLanguageControls();
+    renderNotices();
+}
+
+function closeLanguageLibrary() {
+    modal.hidden = true;
+    languageOpen.focus();
+}
+
+
+    languageOpen.addEventListener("click", () => {
+        modal.hidden = false;
+        languageClose.focus();
+    });
+
+    languageClose.addEventListener("click",
+closeLanguageLibrary);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal)
+closeLanguageLibrary();
+    });
+
+    languageOptions.forEach(option => {
+        option.addEventListener("click", () => {
+            const lang = option.dataset.language;
+            if (!supported.includes(lang)) return;
+
+            try {
+               
+localStorage.setItem("ls-interface-language",
+lang);
+            } catch (_) {}
+
+            applyPageLanguage();
+            closeLanguageLibrary();
+        });
+    });
+
+    themeButton.addEventListener("click", () => {
+        const next =
+root.classList.contains("dark") ? "light" :
+"dark";
+        applyTheme(next, true);
+    });
+
+    window.addEventListener("storage", event => {
+        if (event.key === "hiragana-theme") {
+            applyTheme(event.newValue === "dark" ? "dark" : "light");
+        }
+
+        if (event.key === "ls-interface-language") {
+            applyPageLanguage();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modal.hidden) {
+            closeLanguageLibrary();
+        }
+    });
+
+    applyTheme(getTheme());
+    applyPageLanguage();
+})();
+</script>
+
+</body>
+</html>
+
