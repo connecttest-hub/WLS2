@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WLS Register Test</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;padding:20px;max-width:480px;margin:auto}
+input,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #444;background:#222;color:#eee;font-size:16px;box-sizing:border-box}
+button{background:#2563eb;border:none;font-weight:bold}
+pre{background:#000;padding:14px;border-radius:10px;white-space:pre-wrap;word-break:break-word;min-height:80px}
+</style>
+</head>
+<body>
+<h2>WLS Register Test</h2>
+<p>এই পেজটা শুধু পরীক্ষার জন্য। পরীক্ষা শেষ হলে ডিলিট করে দিও।</p>
+<input id="email" type="email" placeholder="Email">
+<input id="name" type="text" placeholder="Display name">
+<input id="pass" type="text" placeholder="Password (কমপক্ষে 12 অক্ষর)">
+<button onclick="testRegister()">Register Test করো</button>
+<pre id="out">এখানে উত্তর আসবে...</pre>
+<script>
+async function testRegister(){
+  const out = document.getElementById('out');
+  out.textContent = 'পাঠানো হচ্ছে...';
+  try{
+    const res = await fetch('https://wls-api.mahi354575.workers.dev/api/v1/auth/register', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('email').value,
+        display_name: document.getElementById('name').value,
+        password: document.getElementById('pass').value
+      })
+    });
+    const text = await res.text();
+    out.textContent = 'Status: ' + res.status + '\n\n' + text;
+  }catch(e){
+    out.textContent = 'Error: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
