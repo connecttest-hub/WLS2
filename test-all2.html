@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WLS Backend Test</title>
+<style>
+body{font-family:sans-serif;max-width:520px;margin:20px auto;padding:0 14px;background:#111;color:#eee}
+input{width:100%;padding:12px;margin:5px 0;box-sizing:border-box;border-radius:8px;border:1px solid #444;background:#222;color:#eee}
+button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:8px;font-size:15px;background:#333;color:#fff;cursor:pointer}
+.blue{background:#2563eb}.green{background:#16a34a}.red{background:#b91c1c}.purple{background:#7c3aed}
+h3{margin:20px 0 4px;color:#93c5fd}
+pre{white-space:pre-wrap;word-break:break-all;background:#000;padding:12px;border-radius:8px;min-height:90px;position:sticky;bottom:0;border:1px solid #444}
+small{color:#aaa}
+</style></head><body>
+<h2>WLS Backend Test Page</h2>
+<small>সব বাটন এক পেজে। Result নিচে দেখাবে।</small>
+
+<h3>১. সার্ভার বেঁচে আছে?</h3>
+<button onclick="call('GET','/health')">Health Test</button>
+<button onclick="call('GET','/db-test')">DB Test</button>
+
+<h3>২. অ্যাকাউন্ট</h3>
+<input id="name" placeholder="display_name">
+<input id="email" placeholder="email" type="email">
+<input id="pass" placeholder="password" type="password">
+<button class="blue" onclick="call('POST','/api/v1/auth/register',{email:v('email'),display_name:v('name'),password:v('pass')})">Register</button>
+<button class="green" onclick="call('POST','/api/v1/auth/login',{email:v('email'),password:v('pass')})">Login</button>
+
+<h3>৩. লগইনের পর</h3>
+<small>Login সফল হইলে token নিজে নিজে সেভ হবে।</small>
+<button class="purple" onclick="call('GET','/api/v1/auth/me',null,true)">Me (আমি কে?)</button>
+<button onclick="call('POST','/api/v1/auth/refresh',{})">Refresh Token</button>
+<button class="red" onclick="call('POST','/api/v1/auth/logout',{})">Logout</button>
+
+<h3>৪. ইমেইল যাচাই / পাসওয়ার্ড ভুলে গেলে</h3>
+<input id="token" placeholder="ইমেইলে পাওয়া token বসাও">
+<button onclick="call('POST','/api/v1/auth/verify-email',{token:v('token')})">Verify Email</button>
+<button onclick="call('POST','/api/v1/auth/forgot-password',{email:v('email')})">Forgot Password</button>
+<input id="newpass" placeholder="নতুন password" type="password">
+<button onclick="call('POST','/api/v1/auth/reset-password',{token:v('token'),password:v('newpass'),new_password:v('newpass')})">Reset Password</button>
+
+<pre id="out">Result এখানে আসবে...</pre>
+<script>
+const API="https://wls-api.mahi354575.workers.dev";
+const out=document.getElementById("out");
+const v=id=>document.getElementById(id).value.trim();
+async function call(method,path,body,auth){
+  out.textContent="পাঠাইতেছি... "+method+" "+path;
+  const h={"Content-Type":"application/json"};
+  const t=localStorage.getItem("wls_access_token");
+  if(auth&&t)h["Authorization"]="Bearer "+t;
+  try{
+    const r=await fetch(API+path,{method,headers:h,
+      body:body===null||body===undefined?undefined:JSON.stringify(body)});
+    const text=await r.text();
+    out.textContent=method+" "+path+"\nStatus: "+r.status+"\n"+text;
+    try{const j=JSON.parse(text);
+      const tok=j.access_token||j.accessToken||j.token||(j.data&&(j.data.access_token||j.data.token));
+      if(tok){localStorage.setItem("wls_access_token",tok);out.textContent+="\n\n✅ Token সেভ হইছে, এখন Me বাটন চাপো।";}
+    }catch(e){}
+  }catch(e){out.textContent=method+" "+path+"\nFailed: "+e.message;}
+}
+</script></body></html>
