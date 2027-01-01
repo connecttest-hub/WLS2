@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>WLS API Test Console</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--text:#e8eef8;--muted:#9aabc4;--blue:#2563eb;--green:#15803d;--red:#b91c1c}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(760px,100%);margin:auto;padding:20px 14px 48px}
+    h1{font-size:23px;margin:0 0 5px} h2{font-size:17px;margin:0 0 12px}
+    p,small,.muted{color:var(--muted)}
+    .intro{margin:0 0 18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:13px 0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{display:block;font-size:13px;color:var(--muted);margin:9px 0 4px}
+    input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#0d1728;color:var(--text);font:inherit}
+    textarea{min-height:90px;resize:vertical}
+    button{border:0;border-radius:9px;padding:11px 13px;margin:7px 5px 0 0;background:#334155;color:white;font:inherit;font-weight:600;cursor:pointer}
+    button.primary{background:var(--blue)} button.good{background:var(--green)} button.danger{background:var(--red)}
+    button:disabled{opacity:.55;cursor:wait}
+    .actions{display:flex;flex-wrap:wrap;gap:5px}
+    .wide{width:100%}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a12;border:1px solid var(--line);border-radius:12px;padding:13px;min-height:120px;max-height:55vh;overflow:auto}
+    .status{font-size:13px;color:var(--muted);margin-top:7px}
+    .tokenline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pill{border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted);font-size:12px}
+    details{margin-top:8px} summary{cursor:pointer;color:#bfdbfe}
+    @media(max-width:520px){.grid{grid-template-columns:1fr}main{padding-top:15px}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>World Language Server</h1>
+  <p class="intro">API Test Console · শুধুমাত্র backend testing-এর জন্য</p>
+
+  <section class="card">
+    <h2>API connection</h2>
+    <label>API Base URL</label>
+    <input id="apiBase" value="https://wls-api.mahi354575.workers.dev" spellcheck="false">
+    <div class="actions">
+      <button class="primary" data-action="health">Health Test</button>
+      <button data-action="db">Database Test</button>
+    </div>
+    <div class="status">Health: GET /health · Database: GET /db-test</div>
+  </section>
+
+  <section class="card">
+    <h2>1. Account registration</h2>
+    <label>Display name</label><input id="displayName" maxlength="80" autocomplete="name" placeholder="Your display name">
+    <label>Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+    <label>Password</label><input id="password" type="password" autocomplete="new-password" placeholder="8–128 chars; uppercase + lowercase">
+    <div class="actions">
+      <button class="primary" data-action="register">Register</button>
+      <button data-action="resend">Resend verification email</button>
+    </div>
+    <p class="status">Register body: email, display_name, password. Resend body: email.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Email verification</h2>
+    <label>Verification token (only if manually testing POST)</label>
+    <input id="verifyToken" autocomplete="off" placeholder="Paste verification token">
+    <div class="actions">
+      <button class="good" data-action="verify">Verify Email (POST)</button>
+    </div>
+    <p class="status">সাধারণ email link খুললে API-এর verification page থেকে Verify Email চাপতে হবে। GET link নিজে থেকে verify করে না।</p>
+  </section>
+
+  <section class="card">
+    <h2>3. Login and session</h2>
+    <div class="actions">
+      <button class="good" data-action="login">Login</button>
+      <button data-action="me">Get My Profile</button>
+      <button data-action="refresh">Refresh Session</button>
+      <button class="danger" data-action="logout">Logout</button>
+    </div>
+    <div class="tokenline status">
+      <span class="pill" id="accessState">Access token: not saved</span>
+      <span class="pill" id="refreshState">Refresh token: not saved</span>
+    </div>
+    <p class="status">Login সফল হলে access ও refresh token এই browser-এর sessionStorage-এ রাখা হবে। Refresh সফল হলে দুটো token-ই rotate হবে।</p>
+  </section>
+
+  <section class="card">
+    <h2>4. Password recovery</h2>
+    <div class="actions">
+      <button data-action="forgot">Send password reset email</button>
+    </div>
+    <label>Reset token (email link-এর token)</label>
+    <input id="resetToken" autocomplete="off" placeholder="Paste reset token">
+    <label>New password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" placeholder="8–128 chars; uppercase + lowercase">
+    <button class="primary" data-action="reset">Reset Password</button>
+    <p class="status">Forgot password body: email. Reset body: token, new_password.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. User reports</h2>
+    <label>Report type</label>
+    <select id="reportType">
+      <option value="content">content</option><option value="platform">platform</option>
+      <option value="account">account</option><option value="message">message</option>
+    </select>
+    <div class="grid">
+      <div><label>Category (required)</label><input id="reportCategory" maxlength="48" placeholder="wrong_content"></div>
+      <div><label>Target type (required)</label><input id="targetType" maxlength="48" placeholder="lesson"></div>
+      <div><label>Target ID (optional)</label><input id="targetId" placeholder="content ID"></div>
+      <div><label>Target key (required)</label><input id="targetKey" maxlength="240" placeholder="unique-target-key"></div>
+    </div>
+    <label>Description (optional, max 5000)</label>
+    <textarea id="reportDescription" maxlength="5000" placeholder="Describe the issue"></textarea>
+    <div class="grid">
+      <div><label>Page path (optional)</label><input id="pagePath" placeholder="/ja/hiragana"></div>
+      <div><label>Language ID (optional UUID)</label><input id="languageId" placeholder="UUID"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" data-action="createReport">Submit Report</button>
+      <button data-action="myReports">My Reports</button>
+      <button data-action="adminReports">Admin: All Reports</button>
+    </div>
+    <p class="status">Report submit ও my reports-এর জন্য login token লাগবে। Admin list-এর জন্য admin role লাগবে।</p>
+  </section>
+
+  <section class="card">
+    <h2>6. Admin report update</h2>
+    <label>Report ID</label><input id="adminReportId" placeholder="Report UUID">
+    <label>Update JSON</label>
+    <textarea id="adminUpdate">{
+  "status": "reviewing",
+  "priority": "normal"
+}</textarea>
+    <button class="primary" data-action="updateReport">PATCH Admin Report</button>
+    <p class="status">Allowed update fields depend on the API; common fields: status, priority, assigned_admin_id, resolution_note.</p>
+  </section>
+
+  <section class="card">
+    <div class="tokenline" style="justify-content:space-between">
+      <h2 style="margin:0">API response</h2>
+      <button data-action="clear">Clear</button>
+    </div>
+    <pre id="output" aria-live="polite">Ready. প্রথমে Health Test চালাও।</pre>
+    <div class="status" id="requestStatus">No request yet.</div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const STORE = {
+    access: "wls_test_access_token",
+    refresh: "wls_test_refresh_token"
+  };
+  const output = $("output");
+  let busy = false;
+
+  const val = id => $(id).value.trim();
+  const setOutput = value => {
+    output.textContent = typeof value === "string"
+      ? value : JSON.stringify(value, null, 2);
+  };
+  const token = key => sessionStorage.getItem(key) || "";
+  function updateTokenStatus() {
+    $("accessState").textContent = "Access token: " + (token(STORE.access) ? "saved" : "not saved");
+    $("refreshState").textContent = "Refresh token: " + (token(STORE.refresh) ? "saved" : "not saved");
+  }
+  function saveTokens(data) {
+    if (data && typeof data.access_token === "string") {
+      sessionStorage.setItem(STORE.access, data.access_token);
+    }
+    if (data && typeof data.refresh_token === "string") {
+      sessionStorage.setItem(STORE.refresh, data.refresh_token);
+    }
+    updateTokenStatus();
+  }
+  function clearTokens() {
+    sessionStorage.removeItem(STORE.access);
+    sessionStorage.removeItem(STORE.refresh);
+    updateTokenStatus();
+  }
+  function base() {
+    return val("apiBase").replace(/\/+$/, "");
+  }
+  async function request(method, path, body, needsAuth = false) {
+    if (busy) return;
+    busy = true;
+    $("requestStatus").textContent = method + " " + path + " · Sending...";
+    const buttons = document.querySelectorAll("button");
+    buttons.forEach(b => b.disabled = true);
+    try {
+      const headers = { "Accept": "application/json" };
+      if (body !== undefined && body !== null) headers["Content-Type"] = "application/json";
+      if (needsAuth) {
+        const access = token(STORE.access);
+        if (!access) throw new Error("Access token নেই। আগে Login করো।");
+        headers.Authorization = "Bearer " + access;
+      }
+      const response = await fetch(base() + path, {
+        method,
+        headers,
+        body: body === undefined || body === null ? undefined : JSON.stringify(body),
+        cache: "no-store"
+      });
+      const raw = await response.text();
+      let data;
+      try { data = raw ? JSON.parse(raw) : null; }
+      catch { data = raw; }
+      if (data && typeof data === "object") saveTokens(data);
+      setOutput({
+        request: method + " " + path,
+        http_status: response.status,
+        ok: response.ok,
+        response: data
+      });
+      $("requestStatus").textContent = response.ok ? "Completed · HTTP " + response.status : "Request returned HTTP " + response.status;
+      return { response, data };
+    } catch (error) {
+      setOutput({ request: method + " " + path, error: error.message });
+      $("requestStatus").textContent = "Request failed";
+    } finally {
+      busy = false;
+      buttons.forEach(b => b.disabled = false);
+    }
+  }
+
+  async function run(action) {
+    const email = val("email").toLowerCase();
+    switch (action) {
+      case "health": return request("GET", "/health");
+      case "db": return request("GET", "/db-test");
+      case "register":
+        return request("POST", "/api/v1/auth/register", {
+          email, display_name: val("displayName"), password: val("password")
+        });
+      case "resend":
+        return request("POST", "/api/v1/auth/resend-verification", { email });
+      case "verify":
+        return request("POST", "/api/v1/auth/verify-email", { token: val("verifyToken") });
+      case "login":
+        return request("POST", "/api/v1/auth/login", {
+          email, password: val("password"),
+          device_info: { source: "WLS API Test Console", platform: navigator.platform || "unknown" }
+        }).then(result => {
+          if (result?.data?.success) $("requestStatus").textContent += " · Login token saved";
+          return result;
+        });
+      case "me": return request("GET", "/api/v1/auth/me", null, true);
+      case "refresh": {
+        const refreshToken = token(STORE.refresh);
+        if (!refreshToken) {
+          setOutput({ error: "Refresh token নেই। আগে Login করো।" });
+          return;
+        }
+        const result = await request("POST", "/api/v1/auth/refresh", { refresh_token: refreshToken });
+        if (result?.data?.success) $("requestStatus").textContent += " · New tokens saved";
+        else if (result?.response?.status === 401) clearTokens();
+        return result;
+      }
+      case "logout": {
+        const refreshToken = token(STORE.refresh);
+        if (!refreshToken) {
+          clearTokens();
+          setOutput({ message: "No refresh token was saved; local test tokens cleared." });
+          return;
+        }
+        const result = await request("POST", "/api/v1/auth/logout", { refresh_token: refreshToken });
+        if (result?.data?.success) clearTokens();
+        return result;
+      }
+      case "forgot":
+        return request("POST", "/api/v1/auth/forgot-password", { email });
+      case "reset":
+        return request("POST", "/api/v1/auth/reset-password", {
+          token: val("resetToken"), new_password: val("newPassword")
+        });
+      case "createReport": {
+        const body = {
+          report_type: val("reportType"),
+          category: val("reportCategory"),
+          target_type: val("targetType"),
+          target_key: val("targetKey")
+        };
+        if (val("targetId")) body.target_id = val("targetId");
+        if (val("reportDescription")) body.description = val("reportDescription");
+        if (val("pagePath")) body.page_path = val("pagePath");
+        if (val("languageId")) body.language_id = val("languageId");
+        return request("POST", "/api/v1/reports/", body, true);
+      }
+      case "myReports": return request("GET", "/api/v1/reports/mine", null, true);
+      case "adminReports": return request("GET", "/api/v1/reports/admin", null, true);
+      case "updateReport": {
+        let body;
+        try { body = JSON.parse(val("adminUpdate")); }
+        catch { setOutput({ error: "Admin update JSON সঠিক নয়।" }); return; }
+        const id = encodeURIComponent(val("adminReportId"));
+        if (!id) { setOutput({ error: "Report ID দাও।" }); return; }
+        return request("PATCH", "/api/v1/reports/admin/" + id, body, true);
+      }
+      case "clear":
+        setOutput("Cleared.");
+        $("requestStatus").textContent = "No request yet.";
+        return;
+    }
+  }
+
+  document.querySelectorAll("[data-action]").forEach(button => {
+    button.addEventListener("click", () => run(button.dataset.action));
+  });
+  updateTokenStatus();
+})();
+</script>
+</body>
+</html>
